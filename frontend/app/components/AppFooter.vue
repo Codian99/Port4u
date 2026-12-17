@@ -1,99 +1,22 @@
-<script setup lang="ts">
-import { about } from '~/data/about'
-
-defineOptions({ name: 'AppFooter' })
-
-const year = new Date().getFullYear()
-
-const navLinks = [
-  { label: 'About', to: '#about' },
-  { label: 'Skills', to: '#skills' },
-  { label: 'Experience', to: '#experience' },
-  { label: 'Contact', to: '#contact' },
-]
-
-const email = computed(() => about.email)
-</script>
-
 <template>
-  <footer class="relative z-10 border-t border-[color:var(--color-border)]">
-    <div class="container-page">
-      <div class="grid gap-12 py-14 md:grid-cols-12 md:gap-8">
-        <div class="md:col-span-5">
-          <div class="flex items-center gap-3">
-            <span
-              class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-emerald-400 font-display text-[11px] font-bold text-white"
-            >
-              POR
-            </span>
-            <span class="font-display text-base font-semibold tracking-tight">
-              Port4u
-              <span class="text-gradient">.</span>
-            </span>
-          </div>
-          <p class="mt-4 max-w-sm text-sm leading-relaxed text-[color:var(--color-muted)]">
-            WordPress developer building fast, secure and maintainable websites — from custom themes
-            and plugins to WooCommerce stores and hosting.
-          </p>
-        </div>
-
-        <div class="md:col-span-3">
-          <p class="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-blue-400">
-            Navigate
-          </p>
-          <ul class="space-y-2.5">
-            <li v-for="link in navLinks" :key="link.to">
-              <a
-                :href="link.to"
-                class="text-sm text-[color:var(--color-muted)] transition-colors hover:text-[color:var(--color-text)]"
-              >
-                {{ link.label }}
-              </a>
-            </li>
-          </ul>
-        </div>
-
-        <div class="md:col-span-4">
-          <p class="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-blue-400">
-            Get in touch
-          </p>
-          <ul class="space-y-3 text-sm">
-            <li>
-              <a
-                :href="`mailto:${email}`"
-                class="flex items-center gap-3 text-[color:var(--color-muted)] transition-colors hover:text-[color:var(--color-text)]"
-              >
-                <Icon name="lucide:mail" :size="16" class="text-blue-400" aria-hidden="true" />
-                {{ email }}
-              </a>
-            </li>
-            <li
-              v-if="about?.location"
-              class="flex items-center gap-3 text-[color:var(--color-muted)]"
-            >
-              <Icon name="lucide:map-pin" :size="16" class="text-blue-400" aria-hidden="true" />
-              {{ about.location }}
-            </li>
-            <li class="flex items-center gap-3 text-[color:var(--color-muted)]">
-              <span class="relative flex h-2 w-2">
-                <span
-                  class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"
-                />
-                <span class="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
-              </span>
-              Available for work
-            </li>
-          </ul>
-        </div>
-      </div>
-
-      <div
-        class="flex flex-col items-center justify-between gap-3 border-t border-[color:var(--color-border)] py-6 sm:flex-row"
-      >
-        <p class="text-xs text-[color:var(--color-muted)]">
-          © {{ year }} Port4u. All rights reserved.
-        </p>
-      </div>
+  <footer>
+    <div class="wrap flex items-center justify-between gap-4 flex-wrap">
+      <span>© {{ new Date().getFullYear() }} Francis Ian</span>
+      <NuxtLink class="inline-flex items-center gap-2" to="/#home">
+        Back to top
+        <Icon name="lucide:arrow-up" />
+      </NuxtLink>
     </div>
   </footer>
 </template>
+<style scoped>
+footer {
+  border-top: 1px solid var(--color-border);
+  padding: 32px 0;
+  color: var(--color-muted);
+  font-size: 14px;
+}
+a:hover {
+  color: var(--accent);
+}
+</style>

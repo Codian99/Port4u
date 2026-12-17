@@ -2,6 +2,14 @@
 
 All notable changes to the portfolio project.
 
+## Unreleased
+
+### Changed
+- Redesigned the portfolio around Francis Ian's WordPress work with an illustrated mountain landscape, adaptive navigation, light and dark palettes and reduced-motion support.
+- Restored the six existing projects with technology filters, inline details, illustrated galleries and individual case studies. Links with placeholder destinations stay hidden.
+- Added expandable skills and career entries, plus a contact form that saves messages through the existing Laravel API. Email and phone links remain available.
+- Enabled server rendering and compressed static assets. Added page metadata, sitemap entries and responsive hero images.
+
 ## [1.5.2] - 2026-08-20 — Contact section side-by-side layout
 
 ### Changed

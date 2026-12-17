@@ -1,0 +1,36 @@
+# Port4u project memory
+
+## Current state
+
+Port4u is a WordPress developer
+portfolio built with Nuxt 4 and Laravel 12. The framework READMEs describe
+starter projects. Use source and Git history to resolve stale release notes.
+
+- `frontend/app/pages/index.vue` composes Home, Work (#projects), About,
+  Services, Skills, Experience and Contact. Nuxt renders HTML on the server.
+  Profile, skills, experience and projects come from `frontend/app/data/`.
+  The case studies in `frontend/app/pages/projects/[slug].vue` and the sitemap
+  both use projects.ts. Keep gallery illustrations separate from verified client
+  screenshots. Set NUXT_PUBLIC_SITE_URL to the public origin in production.
+- `frontend/app/components/` contains the hero, background, navigation and UI.
+  Global styles live in `frontend/app/assets/css/main.css`. The reveal and
+  magnetic button directives use IntersectionObserver and pointer events.
+- `backend/routes/api.php` defines the API. Trace requests through
+  `backend/app/Http/`, Services and Repositories. ContactSection.vue calls
+  useApi().submitContact through /api/v1/contact. Laravel stores submissions
+  without emailing them. Education remains in the API but is hidden in the UI.
+- `docker-compose.yml` coordinates nginx, Nuxt, Laravel, MySQL and Redis.
+  Check `docker/nginx/default.conf` for routing and `docker/backend/entrypoint.sh`
+  for startup migrations and seeding. Portfolio seeding skips populated projects.
+
+## History
+
+| Date | Decision and evidence |
+| --- | --- |
+| 2026-08-06 | v1.0.0 introduced Nuxt SSR, Laravel API and Docker deployment. |
+| 2026-08-07 | v1.1.0 through v1.4.0 shifted to WordPress services, single-page navigation, an animated hero and static portfolio content so the page can render without a deployed API. |
+| 2026-08-15 | v1.5.0 added light theme support, POR branding and startup fixes to preserve seeded data across restarts. |
+| 2026-08-20 | v1.5.1 removed Education from view while retaining the data contract. v1.5.2 reverted the contact form to a centered details card (`26d4333`). |
+| 2026-08-22 | After the last changelog entry, skills were redesigned, footer social icons removed and seed data synchronized. `de4c9fc` sets freelance support in 2024, freelance development in 2025 and Pageone247 from January 2026 onward. This supersedes the v1.5.0 start date. |
+| 2026-12-17 | Added AGENTS.md and the project model router under .codex/agents/. Reviewed all four existing Markdown files against source and Git history. |
+| 2026-12-17 | Redesigned the Nuxt homepage, restored six project case studies and reconnected the Laravel form. Artwork is in frontend/public/images. Verified local SQLite submissions, Laravel tests, Nuxt checks and Chrome interactions. The résumé and homepage list different phone numbers. Confirm the preferred number before publication. |

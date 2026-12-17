@@ -1,144 +1,134 @@
 <script setup lang="ts">
-defineOptions({ name: 'ProjectCard' })
-
-defineProps<{
-  project: {
-    title: string
-    summary: string
-    description: string
-    thumbnail: string
-    technologies: string[]
-    featured?: boolean
-    github_url?: string | null
-    live_url?: string | null
-    challenges?: string[]
-    features?: string[]
-  }
-}>()
-
-const expanded = ref(false)
+import type { Project } from '~/types/portfolio'
+import { cover, artwork } from '~/data/showcase'
+defineProps<{ project: Project }>()
+const more = ref(false)
+function tilt(e: PointerEvent) {
+  if (e.pointerType !== 'mouse' || window.matchMedia('(prefers-reduced-motion:reduce)').matches)
+    return
+  const el = e.currentTarget as HTMLElement
+  const box = el.getBoundingClientRect()
+  el.style.transform =
+    'perspective(900px) rotateY(' +
+    ((e.clientX - box.left) / box.width - 0.5) * 6 +
+    'deg) rotateX(' +
+    (0.5 - (e.clientY - box.top) / box.height) * 6 +
+    'deg)'
+}
 </script>
-
 <template>
-  <article class="card-surface card-surface-hover group relative flex flex-col overflow-hidden shadow-card">
-    <span class="relative block aspect-video overflow-hidden bg-[color:var(--color-surface-2)]">
-      <img
-        :src="project.thumbnail"
-        :alt="`${project.title} thumbnail`"
-        class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-        loading="lazy"
-        decoding="async"
-      >
-      <span
-        class="absolute inset-0 bg-gradient-to-t from-[color:var(--color-surface)] via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-        aria-hidden="true"
-      />
-      <AppBadge v-if="project.featured" variant="accent" class="absolute left-3 top-3">
-        <Icon name="lucide:star" :size="12" aria-hidden="true" />
-        Featured
-      </AppBadge>
-    </span>
-
-    <div class="flex flex-1 flex-col gap-3 p-5">
-      <h3 class="font-display text-lg font-semibold tracking-tight">
-        {{ project.title }}
-      </h3>
-
-      <p class="text-sm leading-relaxed text-[color:var(--color-muted)]">
-        {{ project.summary }}
-      </p>
-
-      <ul class="flex flex-wrap gap-1.5" aria-label="Technologies">
-        <li v-for="tech in project.technologies.slice(0, 4)" :key="tech">
-          <AppBadge>{{ tech }}</AppBadge>
-        </li>
-        <li v-if="project.technologies.length > 4">
-          <AppBadge>+{{ project.technologies.length - 4 }}</AppBadge>
-        </li>
-      </ul>
-
+  <article v-reveal>
+    <NuxtLink :to="'/projects/' + project.slug" class="block">
       <div
-        v-if="project.description || project.challenges?.length || project.features?.length"
-        v-show="expanded"
-        class="space-y-4 border-t border-[color:var(--color-border)] pt-4"
+        class="frame"
+        @pointermove="tilt"
+        @pointerleave="($event.currentTarget as HTMLElement).style.transform = ''"
       >
-        <p
-          v-if="project.description"
-          class="text-sm leading-relaxed text-[color:var(--color-muted)]"
+        <img
+          width="621"
+          height="412"
+          :src="cover(project)"
+          :alt="artwork[project.slug]?.alt || project.title"
+          loading="lazy"
         >
-          {{ project.description }}
-        </p>
-
-        <div v-if="project.features?.length">
-          <p class="mb-2 text-xs font-semibold uppercase tracking-wider text-blue-300">Key features</p>
-          <ul class="space-y-1.5">
-            <li
-              v-for="feature in project.features"
-              :key="feature"
-              class="flex items-start gap-2 text-sm text-[color:var(--color-muted)]"
-            >
-              <Icon name="lucide:check" :size="14" class="mt-0.5 shrink-0 text-emerald-300" aria-hidden="true" />
-              {{ feature }}
-            </li>
-          </ul>
-        </div>
-
-        <div v-if="project.challenges?.length">
-          <p class="mb-2 text-xs font-semibold uppercase tracking-wider text-blue-300">Challenges</p>
-          <ul class="space-y-1.5">
-            <li
-              v-for="challenge in project.challenges"
-              :key="challenge"
-              class="flex items-start gap-2 text-sm text-[color:var(--color-muted)]"
-            >
-              <Icon name="lucide:zap" :size="14" class="mt-0.5 shrink-0 text-amber-300" aria-hidden="true" />
-              {{ challenge }}
-            </li>
-          </ul>
-        </div>
+        <span class="pill">
+          Case study
+          <Icon name="lucide:arrow-up-right" size="18" />
+        </span>
       </div>
-
-      <div class="mt-auto flex items-center justify-between gap-2 pt-3">
-        <div class="flex items-center gap-2">
-          <AppButton
-            v-if="project.github_url"
-            :href="project.github_url"
-            variant="outline"
-            size="sm"
-            icon="lucide:github"
-            external
-            aria-label="View source code on GitHub"
-          >
-            GitHub
-          </AppButton>
-          <AppButton
-            v-if="project.live_url"
-            :href="project.live_url"
-            variant="primary"
-            size="sm"
-            icon="lucide:external-link"
-            icon-right
-            external
-            aria-label="Open live demo"
-          >
-            Live Demo
-          </AppButton>
-        </div>
-
-        <button
-          type="button"
-          class="inline-flex items-center gap-1 text-sm font-medium text-blue-300 transition-colors hover:text-blue-200"
-          :aria-expanded="expanded ? 'true' : 'false'"
-          @click="expanded = !expanded"
+      <h3>
+        {{ project.title }}
+        <Icon name="lucide:arrow-up-right" class="shrink-0" />
+      </h3>
+    </NuxtLink>
+    <p class="lead">{{ project.summary }}</p>
+    <div class="mt-5 flex flex-wrap items-center justify-between gap-3">
+      <ul class="chips">
+        <li v-for="tech in project.technologies" :key="tech">{{ tech }}</li>
+      </ul>
+      <button
+        :aria-expanded="more"
+        :aria-controls="'details-' + project.id"
+        class="flex items-center gap-2 text-sm py-2"
+        @click="more = !more"
+      >
+        Details
+        <Icon :name="more ? 'lucide:minus' : 'lucide:plus'" />
+      </button>
+    </div>
+    <div :id="'details-' + project.id" class="unfold" :class="{ shown: more }" :inert="!more">
+      <div>
+        <ul class="mt-4 list-disc pl-5 leading-8">
+          <li v-for="item in project.features" :key="item">{{ item }}</li>
+        </ul>
+        <NuxtLink
+          class="inline-flex items-center gap-2 mt-5 underline underline-offset-4"
+          :to="'/projects/' + project.slug"
         >
-          {{ expanded ? 'Hide' : 'Details' }}
-          <Icon
-            :name="expanded ? 'lucide:chevron-up' : 'lucide:chevron-down'"
-            :size="15"
-            aria-hidden="true"
-          />
-        </button>
+          Read case study
+          <Icon name="lucide:arrow-right" />
+        </NuxtLink>
       </div>
     </div>
   </article>
 </template>
+<style scoped>
+.frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  transition:
+    transform 0.45s var(--ease),
+    clip-path 0.7s var(--ease);
+  clip-path: inset(0 round 18px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pending-reveal:not(:focus-within) .frame {
+    clip-path: inset(0 0 65% round 18px);
+  }
+}
+img {
+  width: 100%;
+  aspect-ratio: 621/412;
+  object-fit: cover;
+  transition: transform 0.65s var(--ease);
+}
+.pill {
+  position: absolute;
+  bottom: 22px;
+  right: 22px;
+  min-height: 42px;
+  font-size: 14px;
+  padding: 0 18px;
+  background: #101010;
+  color: white;
+  transform: translateY(6px);
+  opacity: 0;
+  transition: 0.3s;
+}
+a:is(:hover, :focus-visible) img {
+  transform: scale(1.055);
+}
+a:is(:hover, :focus-visible) .pill {
+  opacity: 1;
+  transform: none;
+}
+h3 {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  font-size: clamp(23px, 2vw, 36px);
+  font-weight: 560;
+  letter-spacing: -0.045em;
+  line-height: 1.18;
+  margin: 24px 0 12px;
+}
+a:hover h3 .iconify,
+button:hover {
+  color: var(--accent);
+}
+.lead {
+  font-size: 16px;
+}
+</style>

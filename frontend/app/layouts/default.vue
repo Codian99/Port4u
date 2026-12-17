@@ -1,10 +1,8 @@
 <template>
-  <div class="relative min-h-screen">
-    <AppBackground />
+  <div>
+    <a class="skip" href="#main">Skip to content</a>
     <AppNavbar />
-    <main id="main" class="relative">
-      <slot />
-    </main>
+    <main id="main" tabindex="-1"><slot /></main>
     <AppFooter />
   </div>
 </template>

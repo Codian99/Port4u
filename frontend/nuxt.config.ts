@@ -1,9 +1,10 @@
-// https://nuxt.com/docs/api/configuration/nuxt-config
+import { skillCategories } from './app/data/skills'
+import { projects } from './app/data/projects'
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
 
-  // SPA (client-side rendering) — no server-side rendering.
-  ssr: false,
+  ssr: true,
+  nitro: { compressPublicAssets: true },
 
   devtools: { enabled: process.env.NODE_ENV !== 'production' },
 
@@ -43,6 +44,14 @@ export default defineNuxtConfig({
   },
 
   icon: {
+    clientBundle: {
+      scan: true,
+      icons: skillCategories.flatMap((group) =>
+        group.skills.map((s) => s.icon).filter((name): name is string => !!name)
+      ),
+      sizeLimitKb: 100,
+    },
+    fallbackToApi: false,
     serverBundle: {
       collections: ['lucide', 'devicon', 'simple-icons'],
     },
@@ -52,20 +61,19 @@ export default defineNuxtConfig({
     head: {
       htmlAttrs: {
         lang: 'en',
-        class: 'dark',
       },
       titleTemplate: '%s | Port4U',
       meta: [
         { charset: 'utf-8' },
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-        { name: 'theme-color', content: '#0f172a' },
+        { name: 'theme-color', content: '#080808' },
         { name: 'format-detection', content: 'telephone=no' },
         {
           name: 'description',
           content:
             'Portfolio of Port4u, a WordPress developer specialising in custom themes, plugins, WooCommerce stores, migrations and performance optimization.',
         },
-        { name: 'og:type', content: 'website' },
+
         { name: 'og:site_name', content: 'Port4U' },
         { name: 'twitter:card', content: 'summary_large_image' },
       ],
@@ -85,6 +93,7 @@ export default defineNuxtConfig({
   sitemap: {
     enabled: true,
     autoLastmod: true,
+    urls: projects.map((project) => '/projects/' + project.slug),
   },
 
   robots: {

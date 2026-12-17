@@ -1,15 +1,28 @@
 <script setup lang="ts">
-import { about as staticAbout } from '~/data/about'
-import { experiences as staticExperiences } from '~/data/experience'
+import { about } from '~/data/about'
+import { experiences } from '~/data/experience'
+import { projects } from '~/data/projects'
 
-useSeo({
-  title: 'Home',
-  description:
-    'Portfolio of Port4u, a WordPress developer specialising in custom themes, plugins, WooCommerce stores, migrations and performance optimization.',
+useSeo({ title: 'Francis Ian — WordPress Developer', description: about.tagline })
+useHead({
+  link: [
+    {rel: 'preload', as: 'image', href: '/images/summit-mobile.webp', media: '(max-width: 500px)'},
+    {rel: 'preload', as: 'image', href: '/images/summit.webp', media: '(min-width: 501px)'},
+  ],
+  script: [
+    {
+      type: 'application/ld+json',
+      innerHTML: JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'Person',
+        name: 'Francis Ian',
+        jobTitle: about.title,
+        url: useRuntimeConfig().public.siteUrl,
+      }),
+    },
+  ],
 })
-
-const profile = useProfileStore()
-
+useProfileStore().$patch({ about, experience: experiences })
 const services = [
   {
     title: 'Custom WordPress Websites',
@@ -49,317 +62,133 @@ const services = [
   },
 ]
 
-const reasons = [
-  {
-    title: 'Clean, maintainable code',
-    description: 'Built on WordPress coding standards with proper escaping and validation throughout.',
-    icon: 'lucide:code-2',
-  },
-  {
-    title: 'Performance first',
-    description: 'Fast sites that score well on Core Web Vitals — even on budget shared hosting.',
-    icon: 'lucide:gauge',
-  },
-  {
-    title: 'Security aware',
-    description: 'Hardened setups, up-to-date dependencies and proactive monitoring of every site.',
-    icon: 'lucide:shield-check',
-  },
-  {
-    title: 'Troubleshooting expert',
-    description: 'Skilled at diagnosing and fixing broken or hacked sites quickly and reliably.',
-    icon: 'lucide:search-check',
-  },
-  {
-    title: 'Clear communication',
-    description: 'Plain-language updates and honest timelines from kick-off to launch.',
-    icon: 'lucide:message-square',
-  },
-  {
-    title: 'Reliable delivery',
-    description: 'Years of production experience means fewer surprises and dependable launches.',
-    icon: 'lucide:rocket',
-  },
+const related = [
+  'woocommerce-store-development',
+  'custom-wordpress-plugin',
+  'woocommerce-store-development',
+  'website-migration-project',
+  'wordpress-performance-optimization',
+  'hosting-server-management',
 ]
-
-const about = staticAbout
-const experience = staticExperiences
-
-profile.$patch({ about })
-profile.$patch({ experience })
-
-function formatDate(date: string | null): string {
-  if (!date) return '—'
-  return new Date(date).toLocaleDateString(undefined, {
-    year: 'numeric',
-    month: 'short',
-  })
-}
-
-const timelineItems = computed(() =>
-  experience.map((item) => ({
-    id: item.id,
-    title: item.role,
-    subtitle: item.company,
-    url: item.company_url,
-    period: item.current
-      ? `${formatDate(item.start_date)} — Present`
-      : `${formatDate(item.start_date)} — ${formatDate(item.end_date)}`,
-    location: item.location,
-    description: item.description,
-    tags: item.technologies,
-    current: item.current,
-  }))
-)
-
-const socials = computed(() => [
-  {
-    name: 'Indeed',
-    href: 'https://profile.indeed.com/?hl=en_PH&co=PH&from=gnav-viewjob',
-    icon: 'simple-icons:indeed',
-  },
-  { name: 'Email', href: `mailto:${about.email ?? ''}`, icon: 'lucide:mail' },
-])
-
+const stats = ref<HTMLElement>()
+const totals = [
+  { value: projects.length, label: 'Projects shown' },
+  { value: experiences.length, label: 'Professional roles' },
+]
+const progress = ref(1)
+const motion = usePreferredReducedMotion()
+let frame = 0
+const { stop } = useIntersectionObserver(stats, ([entry]) => {
+  if (!entry?.isIntersecting) return
+  stop()
+  if (motion.value !== 'no-preference') return
+  const start = performance.now()
+  function tick(now: number) {
+    progress.value = Math.min(1, Math.max(0, (now - start) / 680))
+    if (progress.value < 1) frame = requestAnimationFrame(tick)
+  }
+  frame = requestAnimationFrame(tick)
+})
+onBeforeUnmount(() => cancelAnimationFrame(frame))
 </script>
-
 <template>
   <div>
-    <HeroSection :socials="socials" />
-
-    <!-- About -->
-    <section id="about" class="container-page scroll-mt-24 py-20">
-      <AppSectionTitle
-        eyebrow="About Me"
-        title="Who I am"
-        description="A WordPress developer who cares about the details — from clean code to fast, secure production sites."
-      />
-
-      <div class="grid gap-12">
+    <HeroSection />
+    <ProjectsSection />
+    <section id="about" class="band">
+      <div v-reveal class="wrap split rise">
         <div>
-          <div v-reveal class="space-y-5">
-            <h2 class="text-2xl font-semibold tracking-tight sm:text-3xl">
-              {{ about?.tagline }}
-            </h2>
-            <p class="leading-relaxed text-[color:var(--color-muted)]">
-              {{ about?.summary }}
-            </p>
-            <p class="leading-relaxed text-[color:var(--color-muted)]">
-              On the WordPress side I build custom themes and plugins in PHP, extend stores with
-              WooCommerce, and manage hosting, migrations and performance. On the frontend I craft
-              fast, responsive interfaces with modern CSS and JavaScript — and when needed, Vue and
-              Laravel for bigger builds.
-            </p>
-          </div>
-
-          <div v-reveal class="mt-10 flex flex-wrap gap-3">
-            <AppButton
-              :href="about?.resume_url || '/files/resume.pdf'"
-              variant="primary"
-              icon="lucide:download"
-              external
-            >
-              Download Resume
-            </AppButton>
-            <AppButton href="#skills" variant="outline" icon="lucide:sparkles">
-              Explore Skills
-            </AppButton>
-          </div>
+          <p class="kicker">About me</p>
+          <h2 class="display">
+            Hi, I’m
+            <br>
+            Francis Ian.
+          </h2>
         </div>
-      </div>
-    </section>
-
-    <!-- Services -->
-    <section id="services" class="container-page scroll-mt-24 py-20">
-      <AppSectionTitle
-        eyebrow="What I Do"
-        title="WordPress Services"
-        description="Everything you need to build, grow and maintain a WordPress website — from a single plugin to a full store."
-      />
-
-      <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        <div v-for="(service, index) in services" :key="service.title" v-reveal="{ delay: index * 0.08 }">
-          <AppCard hover class="h-full">
-            <div class="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500/15 to-emerald-500/10 text-blue-300">
-              <Icon :name="service.icon" :size="20" aria-hidden="true" />
-            </div>
-            <h3 class="font-display text-base font-semibold tracking-tight">{{ service.title }}</h3>
-            <p class="mt-2 text-sm leading-relaxed text-[color:var(--color-muted)]">
-              {{ service.description }}
-            </p>
-          </AppCard>
-        </div>
-      </div>
-    </section>
-
-    <!-- Why work with me -->
-    <section id="why" class="container-page scroll-mt-24 py-20">
-      <AppSectionTitle
-        eyebrow="Why Choose Me"
-        title="Why Work With Me"
-        description="More than a developer — a partner who cares about your website working well long after launch."
-      />
-
-      <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        <div v-for="(reason, index) in reasons" :key="reason.title" v-reveal="{ delay: index * 0.08 }">
-          <AppCard hover class="h-full">
-            <div class="flex items-start gap-4">
-              <span
-                class="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500/15 to-emerald-500/10 text-blue-300"
-              >
-                <Icon :name="reason.icon" :size="20" aria-hidden="true" />
-              </span>
-              <div>
-                <h3 class="font-display text-base font-semibold tracking-tight">{{ reason.title }}</h3>
-                <p class="mt-1.5 text-sm leading-relaxed text-[color:var(--color-muted)]">
-                  {{ reason.description }}
-                </p>
-              </div>
-            </div>
-          </AppCard>
-        </div>
-      </div>
-    </section>
-
-    <!-- Skills -->
-    <SkillsSection />
-
-    <!-- Experience -->
-    <section id="experience" class="container-page scroll-mt-24 py-20">
-      <AppSectionTitle
-        eyebrow="Career"
-        title="Professional experience"
-        description="Three years of designing, building and maintaining WordPress websites — from custom themes and plugins to WooCommerce stores and hosting management."
-      />
-
-      <div class="grid gap-12 lg:grid-cols-3">
-        <div class="lg:col-span-2">
-          <AppTimeline v-if="timelineItems.length" :items="timelineItems" />
-
-          <div v-else class="py-20 text-center">
-            <AppSpinner :size="36" />
-            <p class="mt-4 text-sm text-[color:var(--color-muted)]">Loading experience…</p>
-          </div>
-        </div>
-
-        <aside class="space-y-6">
-          <div v-reveal class="card-surface p-6 shadow-card">
-            <h2 class="mb-4 flex items-center gap-2.5 font-display text-base font-semibold tracking-tight">
-              <Icon name="lucide:gauge" :size="17" class="text-blue-400" aria-hidden="true" />
-              At a glance
-            </h2>
-            <ul class="space-y-3 text-sm text-[color:var(--color-muted)]">
-              <li class="flex items-center gap-3">
-                <Icon name="lucide:calendar" :size="16" class="text-blue-400" aria-hidden="true" />
-                {{ experience?.length ?? 0 }} roles
-              </li>
-              <li class="flex items-center gap-3">
-                <Icon name="lucide:globe" :size="16" class="text-blue-400" aria-hidden="true" />
-                Remote-first
-              </li>
-              <li class="flex items-center gap-3">
-                <Icon name="lucide:briefcase" :size="16" class="text-blue-400" aria-hidden="true" />
-                Full-time & freelance
-              </li>
-            </ul>
-          </div>
-
-          <div v-reveal class="card-surface p-6 shadow-card">
-            <h2 class="mb-4 flex items-center gap-2.5 font-display text-base font-semibold tracking-tight">
-              <Icon name="lucide:target" :size="17" class="text-blue-400" aria-hidden="true" />
-              Focus areas
-            </h2>
-            <ul class="flex flex-wrap gap-2">
-              <li
-                v-for="tag in [
-                  'WordPress',
-                  'Custom Themes',
-                  'Plugins',
-                  'WooCommerce',
-                  'Performance',
-                ]"
-                :key="tag"
-              >
-                <AppBadge>{{ tag }}</AppBadge>
-              </li>
-            </ul>
-          </div>
-        </aside>
-      </div>
-    </section>
-
-    <!-- Contact -->
-    <section id="contact" class="container-page scroll-mt-24 py-20">
-      <AppSectionTitle
-        eyebrow="Contact"
-        title="Let's work together"
-        description="Have a WordPress project, a role or just a question? Reach out and I'll get back to you."
-      />
-
-      <div class="mx-auto max-w-2xl">
-        <div v-reveal class="card-surface space-y-6 p-6 shadow-card sm:p-8">
-          <div>
-            <h2 class="font-display text-lg font-semibold">Contact details</h2>
-            <p class="mt-2 text-sm leading-relaxed text-[color:var(--color-muted)]">
-              Prefer a quick chat or a direct email? Reach me anytime through the details below.
-            </p>
-          </div>
-
-          <a
-            :href="`tel:+63949523190`"
-            class="flex items-center gap-3 text-sm transition-colors hover:text-blue-300"
-          >
-            <span
-              class="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-500/10 text-blue-300"
-            >
-              <Icon name="lucide:phone" :size="18" aria-hidden="true" />
-            </span>
-            09949523190
-          </a>
-
-          <a
-            :href="`mailto:${about?.email}`"
-            class="flex items-center gap-3 text-sm transition-colors hover:text-blue-300"
-          >
-            <span
-              class="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-500/10 text-blue-300"
-            >
-              <Icon name="lucide:mail" :size="18" aria-hidden="true" />
-            </span>
-            {{ about?.email }}
-          </a>
-
-          <p class="flex items-center gap-3 text-sm text-[color:var(--color-muted)]">
-            <span
-              class="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-500/10 text-blue-300"
-            >
-              <Icon name="lucide:map-pin" :size="18" aria-hidden="true" />
-            </span>
-            {{ about?.location }}
+        <div>
+          <p class="text-2xl sm:text-3xl tracking-tight leading-snug">
+            I started out fixing WordPress sites. That still shapes the way I build them.
           </p>
-
-          <div class="border-t border-[color:var(--color-border)] pt-6">
-            <h2 class="mb-4 font-display text-lg font-semibold tracking-tight">Elsewhere</h2>
-            <ul class="space-y-3">
-              <li v-for="social in socials" :key="social.name">
-                <a
-                  :href="social.href"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="flex items-center gap-3 text-sm text-[color:var(--color-muted)] transition-colors hover:text-[color:var(--color-text)]"
-                >
-                  <span
-                    class="flex h-10 w-10 items-center justify-center rounded-lg border border-[color:var(--color-border)]"
-                  >
-                    <Icon :name="social.icon" :size="18" aria-hidden="true" />
-                  </span>
-                  {{ social.name }}
-                </a>
-              </li>
-            </ul>
+          <p class="lead mt-6">
+            Working on backups, updates and hacked sites taught me to think about what happens after
+            launch. Today I build custom themes, plugins and WooCommerce stores, and manage the
+            servers they run on.
+          </p>
+          <div id="why">
+            <p class="lead mt-4">
+              I keep the code easy to follow, test changes before they go live and explain the
+              trade-offs in plain language. I also use Vue and Laravel when a project calls for
+              them.
+            </p>
+          </div>
+          <div ref="stats" class="flex gap-12 my-9">
+            <div v-for="item in totals" :key="item.label">
+              <span aria-hidden="true" class="display">
+                {{ Math.round(progress * item.value) }}
+              </span>
+              <span class="sr-only">{{ item.value }}</span>
+              <p class="text-sm mt-2">{{ item.label }}</p>
+            </div>
+          </div>
+          <a class="pill" :href="about.resume_url" download>
+            Download résumé
+            <Icon name="lucide:download" />
+          </a>
+        </div>
+      </div>
+    </section>
+    <section id="services" class="band">
+      <div class="wrap split">
+        <div>
+          <p class="kicker">Services</p>
+          <h2 class="display">What I do</h2>
+        </div>
+        <div>
+          <div v-for="(service, i) in services" :key="service.title" v-reveal class="service rise">
+            <Icon :name="service.icon" size="26" class="mt-1 shrink-0" />
+            <div>
+              <h3 class="text-xl sm:text-2xl tracking-tight font-medium mb-2">
+                {{ service.title }}
+              </h3>
+              <p class="lead">{{ service.description }}</p>
+              <NuxtLink
+                class="inline-flex items-center gap-2 text-sm mt-4"
+                :to="'/projects/' + related[i]"
+              >
+                Related work
+                <Icon name="lucide:arrow-up-right" />
+              </NuxtLink>
+            </div>
           </div>
         </div>
       </div>
     </section>
+    <LazySkillsSection hydrate-on-visible />
+    <section id="experience" class="band">
+      <div class="wrap split">
+        <div>
+          <p class="kicker">Experience</p>
+          <h2 class="display">Career path</h2>
+        </div>
+        <LazyAppTimeline hydrate-on-visible :items="experiences" />
+      </div>
+    </section>
+    <ContactSection />
   </div>
 </template>
+<style scoped>
+.service {
+  padding-block: 28px;
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  gap: 24px;
+}
+.service > a,
+.service > .iconify,
+.service a:hover {
+  color: var(--accent);
+}
+.service .lead {
+  font-size: 16px;
+}
+</style>

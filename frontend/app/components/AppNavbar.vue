@@ -1,190 +1,269 @@
 <script setup lang="ts">
-defineOptions({ name: 'AppNavbar' })
-
-const colorMode = useColorMode()
-
-const sections = [
-  { id: 'home', label: 'Home' },
-  { id: 'about', label: 'About' },
-  { id: 'services', label: 'Services' },
-  { id: 'skills', label: 'Skills' },
-  { id: 'experience', label: 'Experience' },
-  { id: 'contact', label: 'Contact' },
-]
-
+const route = useRoute()
+const theme = useColorMode()
+const links = [
+  ['home', 'Home'],
+  ['projects', 'Work'],
+  ['about', 'About'],
+  ['services', 'Services'],
+  ['skills', 'Skills'],
+  ['experience', 'Experience'],
+  ['contact', 'Contact'],
+] as const
+const open = ref(false)
+const active = ref('home')
+const toggle = ref<HTMLButtonElement>()
+const bar = ref<HTMLElement>()
 const scrolled = ref(false)
-const mobileOpen = ref(false)
-const activeSection = ref('home')
-
-function isActive(section: { id: string }) {
-  return activeSection.value === section.id
-}
-
-function onScroll() {
-  scrolled.value = window.scrollY > 24
-  updateActiveSection()
-}
-
-function updateActiveSection() {
-  const marker = window.scrollY + window.innerHeight * 0.4
-  let current = sections[0]?.id ?? 'home'
-  let deepest = -1
-  for (const section of sections) {
-    const el = document.getElementById(section.id)
-    if (el && el.offsetTop <= marker && el.offsetTop >= deepest) {
-      deepest = el.offsetTop
-      current = section.id
-    }
+const progress = ref<HTMLElement>()
+function update() {
+  const y = window.scrollY
+  const distance = document.documentElement.scrollHeight - innerHeight
+  scrolled.value = y > 28
+  if (progress.value)
+    progress.value.style.transform = 'scaleX(' + (distance > 0 ? y / distance : 0) + ')'
+  if (route.path !== '/') {
+    active.value = 'projects'
+    return
   }
-  activeSection.value = current
+  const marker = innerHeight * 0.36
+  active.value =
+    distance - y <= 2
+      ? 'contact'
+      : (links
+          .filter(
+            ([id]) =>
+              (document.getElementById(id)?.getBoundingClientRect().top ?? Infinity) <= marker
+          )
+          .at(-1)?.[0] ?? 'home')
 }
-
-function closeMenu() {
-  mobileOpen.value = false
+function onBlur(event: FocusEvent) {
+  if (event.relatedTarget && !bar.value?.contains(event.relatedTarget as Node)) close()
 }
-
-function onNavigate() {
-  closeMenu()
+function close() {
+  open.value = false
 }
-
-onMounted(() => {
-  onScroll()
-  updateActiveSection()
-  window.addEventListener('scroll', onScroll, { passive: true })
-  window.addEventListener('resize', updateActiveSection)
-})
-
-onBeforeUnmount(() => {
-  window.removeEventListener('scroll', onScroll)
-  window.removeEventListener('resize', updateActiveSection)
-})
-
-function toggleTheme() {
-  colorMode.preference = colorMode.value === 'dark' ? 'light' : 'dark'
+async function toggleMenu() {
+  open.value = !open.value
+  if (open.value) {
+    await nextTick()
+    bar.value?.querySelector<HTMLElement>('nav a')?.focus()
+  }
 }
+function escape() {
+  if (open.value) {
+    close()
+    toggle.value?.focus()
+  }
+}
+onClickOutside(bar, close)
+useEventListener('scroll', update, { passive: true })
+useEventListener('resize', update)
+onMounted(update)
+watch(
+  () => route.fullPath,
+  () => {
+    close()
+    nextTick(update)
+  }
+)
 </script>
-
 <template>
-  <header
-    class="fixed inset-x-0 top-0 z-40 transition-all duration-300"
-    :class="scrolled ? 'glass shadow-lg shadow-black/30' : 'bg-transparent'"
-  >
-    <nav class="container-page flex h-[4.5rem] items-center justify-between" aria-label="Main navigation">
-      <a
-        href="#home"
-        class="group flex items-center gap-3"
-        aria-label="Scroll to top"
-        @click="onNavigate"
-      >
-        <span
-          class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-emerald-400 font-display text-[11px] font-bold text-white shadow-glow-sm transition-transform duration-300 group-hover:scale-105"
+  <header ref="bar" :class="{ solid: scrolled || open }" @keydown.esc="escape" @focusout="onBlur">
+    <div class="wrap mast">
+      <NuxtLink to="/#home" class="logo" @click="close">
+        <img width="40" height="34" src="/favicon.svg" alt="" >
+        Port4u
+      </NuxtLink>
+      <nav id="sections" :class="{ open }" aria-label="Sections">
+        <NuxtLink
+          v-for="[id, label] in links"
+          :key="id"
+          :to="'/#' + id"
+          :aria-current="id === active ? 'location' : undefined"
+          @click="close"
         >
-          POR
-        </span>
-        <span class="hidden font-display text-base font-semibold tracking-tight sm:inline">
-          Port4u
-          <span class="text-gradient">.</span>
-        </span>
-      </a>
-
-      <ul class="hidden items-center gap-1 md:flex" role="menubar">
-        <li v-for="section in sections" :key="section.id" role="none">
-          <a
-            :href="`#${section.id}`"
-            role="menuitem"
-            class="relative rounded-lg px-3.5 py-2 text-sm font-medium transition-colors"
-            :class="
-              isActive(section)
-                ? 'text-[color:var(--color-text)]'
-                : 'text-[color:var(--color-muted)] hover:text-[color:var(--color-text)]'
-            "
-            :aria-current="isActive(section) ? 'true' : undefined"
-            @click="onNavigate"
-          >
-            {{ section.label }}
-            <span
-              class="absolute inset-x-3.5 -bottom-0.5 h-px bg-gradient-to-r from-blue-400 to-emerald-400 transition-transform duration-300"
-              :class="isActive(section) ? 'scale-x-100' : 'scale-x-0'"
-              aria-hidden="true"
-            />
-          </a>
-        </li>
-      </ul>
-
-      <div class="flex items-center gap-2">
+          {{ label }}
+        </NuxtLink>
+      </nav>
+      <div class="actions">
         <button
           type="button"
-          class="rounded-lg p-2 text-[color:var(--color-muted)] transition-colors hover:bg-[color:var(--color-hover)] hover:text-[color:var(--color-text)]"
-          :aria-label="colorMode.value === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'"
-          @click="toggleTheme"
+          class="circle mode"
+          aria-label="Toggle light and dark mode"
+          @click="theme.preference = theme.value === 'dark' ? 'light' : 'dark'"
         >
-          <Icon
-            :name="colorMode.value === 'dark' ? 'lucide:sun' : 'lucide:moon'"
-            :size="19"
-            aria-hidden="true"
-          />
+          <Icon class="sun" name="lucide:sun" size="20" />
+          <Icon class="moon" name="lucide:moon" size="20" />
         </button>
-
-        <AppButton
-          href="#contact"
-          size="sm"
-          class="hidden md:inline-flex"
-          icon="lucide:rocket"
-          icon-right
-          @click="onNavigate"
-        >
-          Hire Me
-        </AppButton>
-
+        <NuxtLink to="/#contact" class="talk" @click="close">
+          Let’s talk
+          <Icon name="lucide:arrow-up-right" size="17" />
+        </NuxtLink>
         <button
-          type="button"
-          class="rounded-lg p-2 text-[color:var(--color-muted)] transition-colors hover:bg-[color:var(--color-hover)] hover:text-[color:var(--color-text)] md:hidden"
-          aria-label="Open menu"
-          :aria-expanded="mobileOpen ? 'true' : 'false'"
-          @click="mobileOpen = true"
+          ref="toggle"
+          class="circle menu"
+          :aria-expanded="open"
+          aria-controls="sections"
+          aria-label="Toggle navigation"
+          @click="toggleMenu"
         >
-          <Icon name="lucide:menu" :size="22" aria-hidden="true" />
+          <Icon :name="open ? 'lucide:x' : 'lucide:menu'" size="20" />
         </button>
       </div>
-    </nav>
+    </div>
+    <div ref="progress" class="progress" />
   </header>
-
-  <AppDrawer :open="mobileOpen" title="Menu" position="right" @close="closeMenu">
-    <p class="mb-4 px-1 text-xs font-semibold uppercase tracking-[0.2em] text-blue-400">
-      Navigation
-    </p>
-    <ul class="space-y-1">
-      <li v-for="section in sections" :key="section.id">
-        <a
-          :href="`#${section.id}`"
-          class="flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium transition-colors"
-          :class="
-            isActive(section)
-              ? 'bg-blue-500/10 text-[color:var(--color-text)]'
-              : 'text-[color:var(--color-muted)] hover:bg-[color:var(--color-hover)] hover:text-[color:var(--color-text)]'
-          "
-          @click="onNavigate"
-        >
-          {{ section.label }}
-          <Icon
-            v-if="isActive(section)"
-            name="lucide:check"
-            :size="16"
-            class="text-blue-400"
-            aria-hidden="true"
-          />
-        </a>
-      </li>
-    </ul>
-
-    <AppButton
-      class="mt-6 w-full"
-      variant="primary"
-      icon="lucide:mail"
-      href="#contact"
-      @click="onNavigate"
-    >
-      Get in touch
-    </AppButton>
-  </AppDrawer>
 </template>
+<style scoped>
+header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 30;
+  transition: background 0.3s;
+}
+.solid {
+  background: var(--color-bg);
+  box-shadow: 0 1px var(--color-border);
+}
+.progress {
+  height: 2px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.mast,
+.logo,
+nav,
+.actions,
+.talk {
+  display: flex;
+  align-items: center;
+}
+.mast {
+  height: 96px;
+  justify-content: space-between;
+  transition: height 0.3s;
+}
+.solid .mast {
+  height: 72px;
+}
+.logo {
+  gap: 10px;
+  font-size: 25px;
+  letter-spacing: -1.3px;
+  font-weight: 720;
+}
+nav {
+  gap: clamp(22px, 2.5vw, 46px);
+}
+nav a {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-muted);
+  position: relative;
+  padding: 12px 0;
+}
+nav a:after {
+  content: '';
+  position: absolute;
+  bottom: 3px;
+  height: 2px;
+  left: 0;
+  right: 0;
+  background: var(--accent);
+  transform: scaleX(0);
+  transition: transform 0.25s;
+}
+nav a:is(:hover, [aria-current]) {
+  color: var(--color-text);
+}
+nav a:is(:hover, [aria-current]):after {
+  transform: scaleX(1);
+}
+.actions {
+  gap: 14px;
+}
+.talk {
+  padding: 12px 21px;
+  border-radius: 40px;
+  background: var(--color-text);
+  color: var(--color-bg);
+  font-weight: 600;
+  font-size: 14px;
+  gap: 12px;
+  transition: background 0.25s;
+}
+.talk:hover {
+  background: var(--accent);
+  color: #100c09;
+}
+.menu,
+nav a:last-child,
+.mode .moon,
+:global(html.light .mode .sun) {
+  display: none;
+}
+:global(html.light .mode .moon) {
+  display: block;
+}
+@media (max-width: 980px) {
+  .mast,
+  .solid .mast {
+    height: 72px;
+  }
+  .menu,
+  nav a:last-child {
+    display: flex;
+  }
+  nav {
+    position: absolute;
+    inset: 100% 0 auto;
+    display: grid;
+    gap: 0;
+    background: var(--color-bg);
+    padding: 8px 6% 22px;
+    max-height: calc(100dvh - 75px);
+    overflow: auto;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-8px);
+    transition: 0.22s;
+    box-shadow: 0 1px var(--color-border);
+  }
+  nav.open {
+    transform: none;
+    opacity: 1;
+    visibility: visible;
+  }
+  nav a {
+    font-size: 18px;
+  }
+  .actions {
+    gap: 8px;
+  }
+}
+@media (max-width: 560px) {
+  .logo {
+    font-size: 21px;
+    gap: 6px;
+  }
+  .logo img {
+    width: 31px;
+  }
+  .talk {
+    font-size: 12px;
+    padding: 10px 14px;
+    gap: 5px;
+  }
+  .actions .circle {
+    height: 38px;
+    width: 38px;
+  }
+}
+@media (max-width: 365px) {
+  .talk {
+    display: none;
+  }
+}
+</style>

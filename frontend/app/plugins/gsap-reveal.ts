@@ -1,40 +1,51 @@
-import { defineNuxtPlugin } from '#imports'
-import { gsap } from '~/composables/useGsap'
-
-/**
- * Global `v-reveal` directive.
- * Fades + slides elements in as they enter the viewport.
- *
- * Usage: <div v-reveal>…</div> or <div v-reveal="{ delay: 0.2 }">…</div>
- */
-export default defineNuxtPlugin((nuxtApp) => {
-  nuxtApp.vueApp.directive('reveal', {
-    mounted(el: HTMLElement, binding) {
-      const { delay = 0, y = 24, duration = 0.7 } = binding.value ?? {}
-
-      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
-      if (reduced) {
-        el.style.opacity = '1'
-        return
-      }
-
-      gsap.fromTo(
-        el,
-        { autoAlpha: 0, y },
-        {
-          autoAlpha: 1,
-          y: 0,
-          duration,
-          delay,
-          ease: 'power3.out',
-          scrollTrigger: {
-            trigger: el,
-            start: 'top 88%',
-            once: true,
+export default defineNuxtPlugin(({ vueApp }) => {
+  // Share one observer across sections. Keep server-rendered content visible without JS.
+  const observer =
+    import.meta.client && 'IntersectionObserver' in window
+      ? new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                entry.target.classList.remove('pending-reveal')
+                observer?.unobserve(entry.target)
+              }
+            }
           },
-        }
+          { rootMargin: '0px 0px 40px' }
+        )
+      : null
+  vueApp.directive('reveal', {
+    mounted(el: HTMLElement) {
+      if (observer && el.getBoundingClientRect().top > innerHeight) {
+        el.classList.add('pending-reveal')
+        observer.observe(el)
+      }
+    },
+    unmounted(el: HTMLElement) {
+      observer?.unobserve(el)
+    },
+  })
+  vueApp.directive('magnet', {
+    mounted(el: HTMLElement) {
+      if (
+        !matchMedia('(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)')
+          .matches
       )
+        return
+      el.onpointermove = (e) => {
+        const box = el.getBoundingClientRect()
+        el.style.translate =
+          (e.clientX - box.left - box.width / 2) * 0.09 +
+          'px ' +
+          (e.clientY - box.top - box.height / 2) * 0.18 +
+          'px'
+      }
+      el.onpointerleave = () => {
+        el.style.translate = ''
+      }
+    },
+    unmounted(el: HTMLElement) {
+      el.onpointermove = el.onpointerleave = null
     },
   })
 })

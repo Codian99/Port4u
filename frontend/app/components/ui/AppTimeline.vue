@@ -1,89 +1,77 @@
 <script setup lang="ts">
-defineOptions({ name: 'AppTimeline' })
-
-interface TimelineItem {
-  id: number | string
-  title: string
-  subtitle?: string
-  period?: string
-  location?: string | null
-  description?: string
-  tags?: string[]
-  current?: boolean
-  url?: string | null
-}
-
-withDefaults(
-  defineProps<{
-    items?: TimelineItem[]
-  }>(),
-  {
-    items: () => [],
-  }
-)
+import type { ExperienceItem } from '~/types/portfolio'
+defineProps<{ items: ExperienceItem[] }>()
+const expanded = ref<number | null>(0)
 </script>
-
 <template>
-  <ol class="relative space-y-10 border-l border-[color:var(--color-border)] pl-8">
-    <li
-      v-for="(item, index) in items"
-      :key="item.id"
-      v-reveal="{ delay: index * 0.08 }"
-      class="relative"
-    >
-      <span
-        class="absolute -left-8 top-1.5 flex h-4 w-4 -translate-x-1/2 items-center justify-center rounded-full border border-blue-400 bg-[color:var(--color-bg)]"
-        aria-hidden="true"
+  <ol>
+    <li v-for="(job, i) in items" :key="job.id" v-reveal class="rise">
+      <button
+        :aria-expanded="expanded === i"
+        :aria-controls="'job-' + job.id"
+        @click="expanded = expanded === i ? null : i"
       >
-        <span class="h-1.5 w-1.5 rounded-full bg-blue-400" />
-      </span>
-
-      <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <h3 class="text-lg font-semibold tracking-tight">
-          <a
-            v-if="item.url"
-            :href="item.url"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="link-underline"
-          >
-            {{ item.title }}
+        <span>
+          <span class="date">
+            {{ job.start_date?.slice(0, 4) }}{{ job.current ? ' — Present' : '' }} ·
+            {{ job.company }}
+          </span>
+          <span class="block mt-2 text-xl sm:text-2xl font-medium tracking-tight">
+            {{ job.role }}
+          </span>
+        </span>
+        <Icon :name="expanded === i ? 'lucide:minus' : 'lucide:plus'" size="22" class="shrink-0" />
+      </button>
+      <div
+        :id="'job-' + job.id"
+        class="unfold"
+        :class="{ shown: expanded === i }"
+        :inert="expanded !== i"
+      >
+        <div>
+          <p class="lead">{{ job.description }}</p>
+          <ul class="chips my-5">
+            <li v-for="tag in job.technologies" :key="tag">{{ tag }}</li>
+          </ul>
+          <a v-if="job.company_url" :href="job.company_url" class="mb-5 inline-block">
+            {{ job.company }} ↗
           </a>
-          <template v-else>{{ item.title }}</template>
-        </h3>
-        <AppBadge v-if="item.current" variant="success">Current</AppBadge>
+        </div>
       </div>
-
-      <p v-if="item.subtitle" class="mt-0.5 text-sm font-medium text-blue-300">
-        {{ item.subtitle }}
-      </p>
-
-      <p
-        v-if="item.period || item.location"
-        class="mt-1.5 flex flex-wrap items-center gap-3 text-sm text-[color:var(--color-muted)]"
-      >
-        <span v-if="item.period">
-          <Icon name="lucide:calendar" :size="14" class="mr-1 inline" aria-hidden="true" />
-          {{ item.period }}
-        </span>
-        <span v-if="item.location">
-          <Icon name="lucide:map-pin" :size="14" class="mr-1 inline" aria-hidden="true" />
-          {{ item.location }}
-        </span>
-      </p>
-
-      <p
-        v-if="item.description"
-        class="mt-2.5 text-sm leading-relaxed text-[color:var(--color-muted)]"
-      >
-        {{ item.description }}
-      </p>
-
-      <ul v-if="item.tags?.length" class="mt-3.5 flex flex-wrap gap-2" aria-label="Technologies">
-        <li v-for="tag in item.tags" :key="tag">
-          <AppBadge>{{ tag }}</AppBadge>
-        </li>
-      </ul>
     </li>
   </ol>
 </template>
+<style scoped>
+ol > li {
+  position: relative;
+  padding-left: 32px;
+  border-left: 1px solid var(--color-border-strong);
+}
+ol > li:before {
+  content: '';
+  position: absolute;
+  left: -6px;
+  top: 30px;
+  width: 11px;
+  height: 11px;
+  background: var(--accent);
+  border-radius: 50%;
+}
+button {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+  gap: 10px;
+  padding: 21px 0;
+}
+button:hover,
+.date,
+a:hover {
+  color: var(--accent);
+}
+.date {
+  font-size: 14px;
+}
+</style>

@@ -17,11 +17,14 @@ export function useSeo(options: SeoOptions) {
     ? options.image.startsWith('http')
       ? options.image
       : `${siteUrl}${options.image}`
-    : `${siteUrl}/images/og-image.svg`
+    : `${siteUrl}/images/portfolio.jpg`
 
+  const url = siteUrl + useRoute().path
   useHead({
+    link: [{ rel: 'canonical', href: url }],
     title: options.title,
     meta: [
+      { property: 'og:url', content: url },
       { name: 'description', content: options.description ?? '' },
       { property: 'og:title', content: options.title },
       { property: 'og:description', content: options.description ?? '' },

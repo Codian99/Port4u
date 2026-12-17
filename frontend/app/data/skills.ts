@@ -1,4 +1,4 @@
-import type { SkillCategory } from '~/types/portfolio'
+import type { SkillCategory } from '../types/portfolio'
 
 /**
  * Static skill categories and skills.
@@ -13,14 +13,14 @@ export const skillCategories: SkillCategory[] = [
     id: 1,
     name: 'WordPress',
     slug: 'wordpress',
-    icon: 'devicon:wordpress',
+    icon: 'simple-icons:wordpress',
     skills: [
-      { id: 1, name: 'WordPress Core', icon: 'devicon:wordpress' },
-      { id: 2, name: 'PHP', icon: 'devicon:php' },
+      { id: 1, name: 'WordPress Core', icon: 'simple-icons:wordpress' },
+      { id: 2, name: 'PHP', icon: 'simple-icons:php' },
       { id: 3, name: 'Custom Theme Development', icon: 'lucide:paintbrush' },
       { id: 4, name: 'Custom Plugin Development', icon: 'lucide:puzzle' },
       { id: 5, name: 'Gutenberg / Block Editor', icon: 'lucide:layout-template' },
-      { id: 6, name: 'Advanced Custom Fields (ACF)', icon: 'lucide:form-input' },
+      { id: 6, name: 'Advanced Custom Fields (ACF)', icon: 'lucide:text-cursor-input' },
     ],
   },
   {
@@ -57,7 +57,7 @@ export const skillCategories: SkillCategory[] = [
     skills: [
       { id: 17, name: 'cPanel / WHM', icon: 'simple-icons:cpanel' },
       { id: 18, name: 'Website Migration & Deployment', icon: 'lucide:arrow-left-right' },
-      { id: 19, name: 'Linux Server Administration', icon: 'devicon:linux' },
+      { id: 19, name: 'Linux Server Administration', icon: 'simple-icons:linux' },
       { id: 20, name: 'Nginx & Apache', icon: 'devicon:nginx' },
       { id: 21, name: 'SSL, DNS & Website Security', icon: 'lucide:shield-check' },
       { id: 22, name: 'Domain & DNS Management', icon: 'lucide:network' },
@@ -73,7 +73,7 @@ export const skillCategories: SkillCategory[] = [
       { id: 24, name: 'WP-CLI', icon: 'lucide:square-terminal' },
       { id: 25, name: 'MySQL / MariaDB', icon: 'devicon:mysql' },
       { id: 26, name: 'SEO & Google Search Console', icon: 'lucide:search' },
-      { id: 27, name: 'Composer', icon: 'devicon:composer' },
+      { id: 27, name: 'Composer', icon: 'lucide:package-open' },
     ],
   },
 ]
