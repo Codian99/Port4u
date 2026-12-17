@@ -102,16 +102,18 @@ onBeforeUnmount(() => cancelAnimationFrame(frame))
     <ProjectsSection />
     <section id="about" ref="profile" class="band">
       <div class="wrap portrait">
-        <div class="pinned-photo">
-          <div class="crop">
-            <img
-              src="/images/studio.webp"
-              width="870"
-              height="1087"
-              loading="lazy"
-              alt="Laptop and an orange mug overlooking a misty mountain valley"
-            >
-          </div>
+        <div class="pinned-icons">
+          <IconOrbit
+            center="lucide:code"
+            :icons="[
+              'simple-icons:wordpress',
+              'simple-icons:php',
+              'devicon:vuejs',
+              'lucide:server',
+              'devicon:git',
+              'devicon:mysql',
+            ]"
+          />
         </div>
         <div class="bio">
           <p class="kicker">About me</p>
@@ -121,8 +123,8 @@ onBeforeUnmount(() => cancelAnimationFrame(frame))
           </p>
           <p v-reveal class="rise lead">
             Working on backups, updates and hacked sites taught me to think about what happens after
-            launch. Today I build accessible custom themes, plugins and WooCommerce stores, and manage the
-            servers they run on.
+            launch. Today I build accessible custom themes, plugins and WooCommerce stores, and
+            manage the servers they run on.
           </p>
           <div id="why" v-reveal class="rise">
             <p class="statement">A good site should be easy to live with.</p>
@@ -198,20 +200,13 @@ onBeforeUnmount(() => cancelAnimationFrame(frame))
   gap: 8%;
   align-items: start;
 }
-.pinned-photo {
+.pinned-icons {
   position: sticky;
   top: 14vh;
 }
-.crop {
-  height: 74vh;
-  overflow: hidden;
-  clip-path: inset(0 max(0%, calc(20% - var(--profile) * 58%)) 0 0 round 14px);
-}
-.crop img {
-  width: 100%;
-  height: 120%;
-  object-fit: cover;
-  transform: translateY(calc(-16% + var(--profile) * 16%));
+.pinned-icons {
+  padding: 10vh 0;
+  --angle: calc(var(--profile) * 120deg - 60deg);
 }
 .statement {
   font-size: clamp(28px, 3.1vw, 56px);
@@ -256,12 +251,12 @@ onBeforeUnmount(() => cancelAnimationFrame(frame))
     grid-template-columns: 1fr;
     gap: 36px;
   }
-  .pinned-photo {
+  .pinned-icons {
     position: relative;
     top: auto;
   }
-  .crop {
-    height: 50svh;
+  .pinned-icons {
+    padding: 40px 0;
   }
   .bio > .lead {
     margin-bottom: 60px;
@@ -271,7 +266,7 @@ onBeforeUnmount(() => cancelAnimationFrame(frame))
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .pinned-photo {
+  .pinned-icons {
     position: static;
   }
   #about {

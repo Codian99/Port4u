@@ -53,17 +53,11 @@ function toggle(slug: string) {
       <div class="constellation">
         <p class="kicker">Skills</p>
         <h2 class="display">My toolkit</h2>
-        <div class="orbit" aria-hidden="true">
-          <div class="center"><Icon :name="orbitIcons[highlighted] || 'lucide:code'" /></div>
-          <div
-            v-for="(icon, i) in orbitIcons"
-            :key="icon"
-            :style="{ '--phase': i * 60 + 'deg' }"
-            class="satellite"
-          >
-            <span><Icon :name="icon" /></span>
-          </div>
-        </div>
+        <IconOrbit
+          class="toolkit-orbit"
+          :center="orbitIcons[highlighted] || 'lucide:code'"
+          :icons="orbitIcons"
+        />
       </div>
       <div class="categories">
         <article
@@ -119,61 +113,8 @@ function toggle(slug: string) {
   position: sticky;
   top: 16vh;
 }
-.orbit {
-  position: relative;
-  width: min(27vw, 40vh);
-  aspect-ratio: 1;
+.toolkit-orbit {
   margin: 12vh auto 5vh;
-  border: 1px solid var(--color-border-strong);
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-}
-.orbit:before {
-  content: '';
-  position: absolute;
-  inset: 19%;
-  border: 1px dashed var(--color-border-strong);
-  border-radius: 50%;
-}
-.center {
-  display: flex;
-  font-size: clamp(50px, 6vw, 96px);
-  color: var(--accent);
-}
-.satellite {
-  position: absolute;
-  inset: 0;
-  transform: rotate(calc(var(--phase) + var(--angle, 0deg)));
-  display: flex;
-  justify-content: center;
-}
-.satellite > span {
-  display: grid;
-  place-items: center;
-  width: 19%;
-  aspect-ratio: 1;
-  height: fit-content;
-  border: 1px solid var(--color-border);
-  border-radius: 50%;
-  background: var(--color-bg);
-  font-size: clamp(21px, 2.4vw, 35px);
-  transform: translateY(-50%) rotate(calc(-1 * (var(--angle, 0deg) + var(--phase))));
-}
-.satellite .iconify {
-  animation: float 3s ease-in-out infinite alternate;
-  animation-play-state: paused;
-}
-.satellite:nth-child(odd) .iconify {
-  animation-delay: -2s;
-}
-.in-view .satellite .iconify {
-  animation-play-state: running;
-}
-@keyframes float {
-  to {
-    transform: translateY(-4px);
-  }
 }
 article {
   padding: 26px 0 36px;
@@ -226,8 +167,7 @@ li:hover .iconify {
     position: relative;
     top: auto;
   }
-  .orbit {
-    width: min(55vw, 270px);
+  .toolkit-orbit {
     margin: 64px auto;
   }
   li {

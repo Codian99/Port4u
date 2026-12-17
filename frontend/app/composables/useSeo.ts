@@ -17,7 +17,7 @@ export function useSeo(options: SeoOptions) {
     ? options.image.startsWith('http')
       ? options.image
       : `${siteUrl}${options.image}`
-    : `${siteUrl}/images/portfolio.jpg`
+    : `${siteUrl}/images/valley.webp`
 
   const url = siteUrl + useRoute().path
   useHead({

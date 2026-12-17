@@ -1,6 +1,25 @@
 <script setup lang="ts">
 import type { Project } from '~/types/portfolio'
-import { cover, artwork } from '~/data/showcase'
+const projectIcons: Record<string, string> = {
+  'custom-wordpress-plugin': 'lucide:puzzle',
+  'woocommerce-store-development': 'lucide:shopping-cart',
+  'wordpress-malware-scanner': 'lucide:shield-check',
+  'website-migration-project': 'lucide:arrow-left-right',
+  'wordpress-performance-optimization': 'lucide:gauge',
+  'hosting-server-management': 'lucide:server',
+}
+const technologies: Record<string, string> = {
+  WordPress: 'simple-icons:wordpress',
+  PHP: 'simple-icons:php',
+  MySQL: 'devicon:mysql',
+  'WP-CLI': 'lucide:square-terminal',
+  WooCommerce: 'lucide:shopping-bag',
+  cPanel: 'simple-icons:cpanel',
+  Linux: 'simple-icons:linux',
+  DNS: 'lucide:network',
+  Nginx: 'devicon:nginx',
+  SSL: 'lucide:lock',
+}
 defineProps<{ project: Project; horizontal: boolean }>()
 const more = ref(false)
 const reduced = usePreferredReducedMotion()
@@ -27,14 +46,10 @@ function reset(e: PointerEvent) {
       @pointerleave="reset"
     >
       <div class="frame">
-        <img
-          :src="cover(project)"
-          :alt="artwork[project.slug]?.alt || project.title"
-          width="621"
-          height="412"
-          loading="lazy"
-        >
-        <span class="circle"><Icon name="lucide:arrow-up-right" size="24" /></span>
+        <IconOrbit
+          :center="projectIcons[project.slug] || 'lucide:code'"
+          :icons="project.technologies.map((tech) => technologies[tech] || 'lucide:code')"
+        />
       </div>
     </NuxtLink>
     <div class="story">
@@ -103,40 +118,26 @@ article {
   border-radius: 16px;
   transform: perspective(1100px) rotateX(var(--pitch, 0deg)) rotateY(var(--yaw, 0deg));
   transition:
+    scale 0.4s var(--ease),
     transform 0.45s var(--ease),
     clip-path 0.7s var(--ease);
 }
 .slide .frame {
-  transition: transform 0.45s var(--ease);
+  transition:
+    transform 0.45s var(--ease),
+    scale 0.4s var(--ease);
   clip-path: inset(0 calc(var(--distance) * 16%) round 16px);
 }
-img {
-  width: 100%;
-  aspect-ratio: 621/412;
-  object-fit: cover;
-  transition: scale 0.55s var(--ease);
-}
-.slide img {
-  height: min(50vh, 32vw, 510px);
-  object-fit: cover;
-  transform: scale(calc(1 + var(--distance) * 0.16));
+.frame {
+  display: flex;
+  align-items: center;
+  padding: 46px 0;
+  --angle: calc(var(--offset, 0) * 65deg);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .poster:hover img {
-    scale: 1.05;
+  .poster:hover .frame {
+    scale: 1.035;
   }
-}
-.circle {
-  position: absolute;
-  bottom: 5%;
-  right: 4%;
-  background: #111;
-  color: white;
-  border: 0;
-}
-.poster:hover .circle {
-  background: var(--action);
-  color: black;
 }
 h3 {
   font-size: clamp(32px, 3.35vw, 66px);

@@ -84,7 +84,7 @@ useEventListener('pointermove', move, { passive: true })
   width: auto;
   height: 33%;
   max-width: none;
-  mask: url('/images/ascent-mask.svg') center/100% 100% no-repeat;
+  mask: url('/images/ridge-mask.svg') center/100% 100% no-repeat;
   transform: translateX(-50%) translate(var(--x), calc(var(--y) * 0.2));
   transition: transform 0.8s var(--ease);
 }
