@@ -73,7 +73,6 @@ watch(
   <header ref="bar" :class="{ solid: scrolled || open }" @keydown.esc="escape" @focusout="onBlur">
     <div class="wrap mast">
       <NuxtLink to="/#home" class="logo" @click="close">
-        <img width="40" height="34" src="/favicon.svg" alt="" >
         Port4u
       </NuxtLink>
       <nav id="sections" :class="{ open }" aria-label="Sections">
@@ -280,9 +279,6 @@ nav a:last-child,
   .logo {
     font-size: 21px;
     gap: 6px;
-  }
-  .logo img {
-    width: 31px;
   }
   .talk {
     font-size: 12px;
