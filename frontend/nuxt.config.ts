@@ -4,6 +4,7 @@ export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
 
   ssr: true,
+  site: { url: process.env.NUXT_PUBLIC_SITE_URL || 'https://port4u.vercel.app' },
   nitro: { compressPublicAssets: true },
 
   devtools: { enabled: process.env.NODE_ENV !== 'production' },
@@ -31,7 +32,7 @@ export default defineNuxtConfig({
     backendUrl: process.env.NUXT_BACKEND_URL || 'http://localhost:8000',
     public: {
       apiBase: process.env.NUXT_PUBLIC_API_BASE || '/api/v1',
-      siteUrl: process.env.NUXT_PUBLIC_SITE_URL || 'http://localhost:3000',
+      siteUrl: process.env.NUXT_PUBLIC_SITE_URL || 'https://port4u.vercel.app',
       siteName: 'Port4U',
     },
   },
@@ -46,9 +47,9 @@ export default defineNuxtConfig({
   icon: {
     clientBundle: {
       scan: true,
-      icons: skillCategories.flatMap((group) =>
-        group.skills.map((s) => s.icon).filter((name): name is string => !!name)
-      ),
+      icons: skillCategories
+        .flatMap((group) => [group.icon, ...group.skills.map((skill) => skill.icon)])
+        .filter((name): name is string => Boolean(name)),
       sizeLimitKb: 100,
     },
     fallbackToApi: false,
@@ -71,7 +72,7 @@ export default defineNuxtConfig({
         {
           name: 'description',
           content:
-            'Portfolio of Port4u, a WordPress developer specialising in custom themes, plugins, WooCommerce stores, migrations and performance optimization.',
+            'Francis Ian develops WordPress sites and web applications, and maintains the hosting they run on.',
         },
 
         { name: 'og:site_name', content: 'Port4U' },

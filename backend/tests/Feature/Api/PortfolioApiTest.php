@@ -91,4 +91,14 @@ class PortfolioApiTest extends TestCase
         ])->assertUnprocessable()
             ->assertJsonValidationErrors(['name', 'email', 'subject', 'message']);
     }
+
+    public function test_contact_endpoint_throttles_repeated_requests(): void
+    {
+        for ($attempt = 0; $attempt < 10; $attempt++) {
+            $this->postJson('/api/v1/contact', [])->assertUnprocessable();
+        }
+
+        $this->postJson('/api/v1/contact', [])->assertTooManyRequests();
+        $this->assertDatabaseCount('contacts', 0);
+    }
 }

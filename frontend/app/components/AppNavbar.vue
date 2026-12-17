@@ -5,8 +5,6 @@ const links = [
   ['home', 'Home'],
   ['projects', 'Work'],
   ['about', 'About'],
-  ['services', 'Services'],
-  ['skills', 'Skills'],
   ['experience', 'Experience'],
   ['contact', 'Contact'],
 ] as const
@@ -72,9 +70,7 @@ watch(
 <template>
   <header ref="bar" :class="{ solid: scrolled || open }" @keydown.esc="escape" @focusout="onBlur">
     <div class="wrap mast">
-      <NuxtLink to="/#home" class="logo" @click="close">
-        Port4u
-      </NuxtLink>
+      <NuxtLink to="/#home" class="logo" @click="close">Port4u</NuxtLink>
       <nav id="sections" :class="{ open }" aria-label="Sections">
         <NuxtLink
           v-for="[id, label] in links"

@@ -1,185 +1,83 @@
 <script setup lang="ts">
 import { skillCategories } from '~/data/skills'
-const descriptions: Record<string, string> = {
-  wordpress:
-    'I build PHP plugins, custom themes and editable blocks so content teams can make changes on their own.',
-  woocommerce: 'I connect the catalog, shipping rules and payments into a single checkout flow.',
-  frontend:
-    'I build responsive interfaces with HTML, CSS and JavaScript, using Vue for complex interactions.',
-  hosting:
-    'I move sites between hosts, configure DNS and certificates, and plan for recovery before cutover.',
-  tools:
-    'I track changes with Git, manage dependencies with Composer and automate routine maintenance using WP-CLI.',
-  database:
-    'I work with custom WordPress tables, database cleanup and URL changes during migrations.',
-}
-const groups = [
-  ...skillCategories.map((group) => ({
-    ...group,
-    skills: group.skills.filter((s) => s.id !== 25),
-  })),
-  {
-    slug: 'database',
-    name: 'Databases',
-    skills: skillCategories.flatMap((c) => c.skills.filter((s) => s.id === 25)),
-  },
-]
-const orbitIcons = [
-  'simple-icons:wordpress',
-  'lucide:shopping-bag',
-  'devicon:vuejs',
-  'lucide:server',
-  'devicon:git',
-  'devicon:mysql',
-]
-const field = ref<HTMLElement>()
-const highlighted = ref(0)
-useScene(field, (el, box, height) =>
+const expertise = ref<HTMLElement>()
+useScene(expertise, (el, box, height) => {
   el.style.setProperty(
-    '--angle',
-    (clampProgress((height - box.top) / (box.height + height)) - 0.5) * 100 + 'deg'
+    '--expertise',
+    String(clampProgress((height - box.top) / (box.height + height)))
   )
-)
-const selected = ref<string[]>([])
-function toggle(slug: string) {
-  selected.value = selected.value.includes(slug)
-    ? selected.value.filter((s) => s !== slug)
-    : [...selected.value, slug]
-}
+})
 </script>
+
 <template>
-  <section id="skills" class="band">
-    <div ref="field" class="wrap toolkit">
-      <div class="constellation">
-        <p class="kicker">Skills</p>
-        <h2 class="display">My toolkit</h2>
-        <IconOrbit
-          class="toolkit-orbit"
-          :center="orbitIcons[highlighted] || 'lucide:code'"
-          :icons="orbitIcons"
-        />
-      </div>
-      <div class="categories">
-        <article
-          v-for="(group, i) in groups"
-          :key="group.slug"
-          v-reveal
-          class="rise"
-          @pointerenter="highlighted = i"
-          @focusin="highlighted = i"
-        >
-          <h3>
-            <button
-              :aria-expanded="selected.includes(group.slug)"
-              :aria-controls="'skill-' + group.slug"
-              @click="toggle(group.slug)"
-            >
-              {{ group.name }}
-              <Icon :name="selected.includes(group.slug) ? 'lucide:minus' : 'lucide:plus'" />
-            </button>
-          </h3>
-          <ul>
-            <li v-for="item in group.skills" :key="item.id">
-              <Icon v-if="item.icon" :name="item.icon" size="20" class="shrink-0" />
-              {{ item.name }}
-            </li>
-          </ul>
-          <div
-            :id="'skill-' + group.slug"
-            class="unfold"
-            :class="{ shown: selected.includes(group.slug) }"
-            :inert="!selected.includes(group.slug)"
-          >
-            <div>
-              <p class="lead mt-6">{{ descriptions[group.slug] }}</p>
-            </div>
-          </div>
-        </article>
-      </div>
+  <div id="skills" ref="expertise" class="wrap expertise">
+    <div id="services" class="heading">
+      <h3>Expertise</h3>
     </div>
-  </section>
+    <dl>
+      <div
+        v-for="category in skillCategories"
+        :id="category.slug"
+        :key="category.id"
+        class="discipline"
+      >
+        <dt>
+          <Icon v-if="category.icon" :name="category.icon" aria-hidden="true" />
+          {{ category.name }}
+        </dt>
+        <dd>
+          <ul class="chips">
+            <li v-for="skill in category.skills" :key="skill.id">{{ skill.name }}</li>
+          </ul>
+        </dd>
+      </div>
+    </dl>
+  </div>
 </template>
+
 <style scoped>
-#skills {
-  background: var(--color-surface);
-}
-.toolkit {
+.expertise {
+  margin-top: clamp(64px, 9vw, 132px);
   display: grid;
-  grid-template-columns: 0.92fr 1.08fr;
-  gap: 9%;
-  align-items: start;
+  grid-template-columns: 1fr 2fr;
+  gap: 7%;
 }
-.constellation {
-  position: sticky;
-  top: 16vh;
+h3 {
+  font-size: clamp(28px, 3vw, 52px);
+  letter-spacing: -0.055em;
+  line-height: 1.1;
 }
-.toolkit-orbit {
-  margin: 12vh auto 5vh;
-}
-article {
-  padding: 26px 0 36px;
+.discipline {
+  padding: 24px 0;
   border-top: 1px solid var(--color-border);
 }
-button {
+dt {
   display: flex;
-  width: 100%;
-  justify-content: space-between;
   align-items: center;
-  gap: 16px;
-  text-align: left;
-  min-height: 44px;
-  font-size: clamp(24px, 2.3vw, 38px);
-  letter-spacing: -0.045em;
+  gap: 0.6em;
+  font-size: clamp(18px, 2vw, 27px);
   font-weight: 550;
+  letter-spacing: -0.033em;
 }
-button:hover,
-button[aria-expanded='true'],
-li .iconify {
+dt .iconify {
   color: var(--accent);
+  flex-shrink: 0;
 }
-ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px 26px;
-  margin-top: 22px;
+dd {
+  margin-top: 14px;
 }
-li {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  font-size: 15px;
-  color: var(--color-muted);
-}
-li .iconify {
-  transition: transform 0.3s;
-}
-li:hover .iconify {
-  transform: rotate(-10deg) scale(1.23);
-}
-.lead {
-  font-size: 16px;
+@media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
+  .heading {
+    position: sticky;
+    align-self: start;
+    top: calc(var(--header) + 36px);
+    transform: translateY(calc((var(--expertise, 0.5) - 0.5) * 40px));
+  }
 }
 @media (max-width: 860px) {
-  .toolkit {
-    display: block;
-  }
-  .constellation {
-    position: relative;
-    top: auto;
-  }
-  .toolkit-orbit {
-    margin: 64px auto;
-  }
-  li {
-    font-size: 14px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .constellation {
-    position: static;
-  }
-  .toolkit {
-    --angle: 0deg !important;
+  .expertise {
+    grid-template-columns: 1fr;
+    gap: 26px;
   }
 }
 </style>

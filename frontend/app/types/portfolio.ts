@@ -19,7 +19,7 @@ export interface Skill {
   id: number
   name: string
   /** Backend still returns a proficiency level; the UI no longer renders it. */
-  level?: number
+  level?: number | null
   icon: string | null
 }
 

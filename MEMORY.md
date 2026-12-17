@@ -6,19 +6,19 @@ Port4u is a WordPress developer
 portfolio built with Nuxt 4 and Laravel 12. The framework READMEs describe
 starter projects. Use source and Git history to resolve stale release notes.
 
-- `frontend/app/pages/index.vue` composes Home, Work (#projects), About,
-  Services, Skills, Experience and Contact. Nuxt renders HTML on the server.
+- `frontend/app/pages/index.vue` composes Home, Work (#projects), About and
+  Expertise, Experience and Contact. Nuxt renders HTML on the server.
   Profile, skills, experience and projects come from `frontend/app/data/`.
   The case studies in `frontend/app/pages/projects/[slug].vue` and the sitemap
-  both use projects.ts. Keep gallery illustrations separate from verified client
-  screenshots. Set NUXT_PUBLIC_SITE_URL to the public origin in production.
+  both use projects.ts. Only Port4u is currently supported by a public artifact.
+  The six earlier routes redirect to expertise. Keep unverified projects and
+  conflicting dates out of public copy.
 - `frontend/app/components/` contains the hero, background, navigation and UI.
   Global styles live in `frontend/app/assets/css/main.css`. The reveal and
   magnetic button directives use IntersectionObserver and pointer events.
   `frontend/app/composables/useScene.ts` shares one animation frame across
-  visible scenes. The project track uses native scrolling and CSS sticky
-  positioning on fine-pointer screens at least 1024 × 740 pixels. Smaller
-  screens, touch devices and reduced motion use a vertical list.
+  visible scenes. The single work feature uses native vertical scrolling and
+  restrained image parallax on desktop. Expertise uses an editorial layout.
 - `backend/routes/api.php` defines the API. Trace requests through
   `backend/app/Http/`, Services and Repositories. ContactSection.vue calls
   useApi().submitContact through /api/v1/contact. Laravel stores submissions
@@ -42,3 +42,4 @@ starter projects. Use source and Git history to resolve stale release notes.
 | 2026-12-17 | Redesigned the Nuxt homepage, restored six project case studies and reconnected the Laravel form. Artwork is in frontend/public/images. Verified local SQLite submissions, Laravel tests, Nuxt checks and Chrome interactions. The résumé and homepage list different phone numbers. Confirm the preferred number before publication. |
 | 2026-12-17 | Added layered hero artwork, a horizontal project showcase, pinned biography, orbital skills and a full-screen contact section. Verified scroll positions, keyboard focus, reduced motion, route cleanup and local form delivery in Chrome. |
 | 2026-12-17 | The homepage uses ridge-mask.svg to show only the rocky foreground. Projects, About and My toolkit share IconOrbit.vue. Individual case studies retain their galleries. |
+| 2026-12-17 | Audited public content against the résumé and Port4u source. Consolidated navigation, featured Port4u with a screenshot, redirected six former case studies and revised the résumé. Pageone247 is shown without a start year pending confirmation. Aligned fresh Laravel seed data with the audited content. |

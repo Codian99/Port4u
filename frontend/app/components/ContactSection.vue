@@ -37,7 +37,7 @@ function error(key: Key) {
   return errors.value[key]?.[0] ?? ''
 }
 function editing(key: Key, event: Event) {
-  data[key] = (event.target as HTMLInputElement).value
+  data[key] = (event.target as HTMLInputElement | HTMLTextAreaElement).value
   errors.value[key] = undefined
   status.value = ''
   if (data[key]) touched.value[key] = true
@@ -56,7 +56,12 @@ async function submit() {
   pending.value = true
   status.value = ''
   try {
-    const result = await submitContact({ ...data })
+    const result = await submitContact({
+      name: data.name.trim(),
+      email: data.email.trim(),
+      subject: data.subject.trim(),
+      message: data.message.trim(),
+    })
     if (!result?.data?.id) throw new Error('Missing receipt')
     status.value = 'Message received. Thank you for getting in touch!'
     Object.assign(data, blank())
@@ -67,7 +72,7 @@ async function submit() {
     deliveryFailed.value = e.status !== 422 && e.status !== 429
     if (e.status === 422) {
       errors.value = e.data?.errors ?? {}
-      status.value = 'Please check the highlighted fields.'
+      status.value = 'Please check the form and try again.'
     } else
       status.value =
         e.status === 429
@@ -96,7 +101,9 @@ async function copy() {
       <div>
         <p class="kicker">Contact</p>
         <h2 class="display">Let’s work together.</h2>
-        <p v-if="about.availability" class="status my-8">Available for work</p>
+        <p class="lead my-8">
+          Have a website project or a role in mind? Tell me what you’re working on.
+        </p>
         <div class="flex gap-3 flex-wrap items-center">
           <a :href="'mailto:' + about.email">{{ about.email }}</a>
           <button class="circle" aria-label="Copy email address" @click="copy">
@@ -104,8 +111,13 @@ async function copy() {
           </button>
         </div>
         <p class="text-sm" role="status">{{ copied }}</p>
-        <a href="tel:+639949523190" class="inline-block my-3">09949523190</a>
-        <ProfileLinks />
+        <div class="flex flex-wrap items-center gap-x-7 gap-y-2">
+          <ProfileLinks />
+          <a :href="about.resume_url" download class="inline-flex items-center gap-2 min-h-11">
+            <Icon name="lucide:download" aria-hidden="true" />
+            Download résumé
+          </a>
+        </div>
       </div>
       <form ref="form" method="post" action="/api/v1/contact" novalidate @submit.prevent="submit">
         <div

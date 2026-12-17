@@ -5,6 +5,8 @@ All notable changes to the portfolio project.
 ## Unreleased
 
 ### Changed
+- Reorganized the portfolio into five sections and removed unsupported claims, counters and placeholder case studies. Port4u is the featured project with a screenshot and public source link. Previous project URLs redirect to the relevant expertise.
+- Updated the public résumé and contact details, omitted the disputed experience start date and restored a dynamic footer year.
 - Added independent landscape layers, a scroll-driven project showcase, a pinned biography and interactive technology icons. Smaller screens and visitors who prefer reduced motion can browse projects vertically.
 - Added a full-screen mobile menu and a contact fallback that opens the visitor's email app with their message filled in.
 - Redesigned the portfolio around Francis Ian's WordPress work with an illustrated mountain landscape, adaptive navigation, light and dark palettes and reduced-motion support.

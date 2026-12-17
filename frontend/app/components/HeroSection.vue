@@ -1,190 +1,204 @@
 <script setup lang="ts">
 import { about } from '~/data/about'
+
 const hero = ref<HTMLElement>()
-useScene(hero, (el, box) => {
-  el.style.setProperty('--travel', String(clampProgress(-box.top / box.height)))
+useScene(hero, (element, bounds) => {
+  element.style.setProperty('--travel', String(clampProgress(-bounds.top / bounds.height)))
 })
 </script>
+
 <template>
   <section id="home" ref="hero">
     <AppBackground />
-    <div class="intro wrap">
-      <p v-if="about.availability" class="status">Available for work</p>
-      <h1>
-        <span>Francis</span>
-        <span>Ian<i>.</i></span>
-      </h1>
-      <p class="role">WordPress Developer</p>
-      <div class="buttons">
-        <a v-magnet class="pill hot" href="#projects">
-          View work
-          <Icon name="lucide:arrow-down-right" size="19" />
-        </a>
-        <a v-if="about.resume_url" v-magnet class="pill" :href="about.resume_url" download>
-          Résumé
-          <Icon name="lucide:download" size="17" />
-        </a>
+    <div class="wordmark" aria-hidden="true">Port4u</div>
+    <div class="wrap composition">
+      <div class="intro">
+        <p class="kicker">
+          {{ about.name }}
+          <span aria-hidden="true">/</span>
+          {{ about.title }}
+        </p>
+        <h1>
+          <span>Building websites.</span>
+          <span>Solving real problems.</span>
+        </h1>
+        <p class="lead">{{ about.tagline }}</p>
+        <div class="buttons">
+          <a v-magnet class="pill hot" href="#projects">
+            View work
+            <Icon name="lucide:arrow-down-right" size="19" />
+          </a>
+          <a v-magnet class="pill resume" :href="about.resume_url" download>
+            Download résumé
+            <Icon name="lucide:download" size="17" />
+          </a>
+        </div>
       </div>
-    </div>
-    <div class="base wrap">
-      <div class="profiles">
-        <ProfileLinks />
-        <span class="place">
-          <Icon name="lucide:globe" size="16" />
-          {{ about.location }}
-        </span>
-      </div>
-      <a href="#projects" class="scroll" aria-label="Scroll to explore selected work">
-        <span>Scroll to explore</span>
+      <a href="#projects" class="continue" aria-label="Scroll to selected work">
+        <span>Explore the work</span>
         <span class="circle"><Icon name="lucide:arrow-down" size="18" /></span>
       </a>
     </div>
   </section>
 </template>
+
 <style scoped>
 #home {
   --travel: 0;
-  min-height: max(720px, 100svh);
   position: relative;
   isolation: isolate;
   overflow: clip;
 }
-.intro {
-  position: absolute;
-  top: 37%;
-  left: 50%;
-  transform: translate(-50%, -50%) translateY(calc(var(--travel) * 19vh));
-  text-align: center;
-  opacity: clamp(0, 1.15 - var(--travel) * 1.85, 1);
+.composition {
+  position: relative;
+  min-height: max(760px, 100svh);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding-block: clamp(130px, 20svh, 260px) 36px;
 }
-.intro:focus-within{opacity:1}
-.status {
-  justify-content: center;
-  animation: arrive var(--duration) both;
+.wordmark {
+  position: absolute;
+  top: 22%;
+  right: 3%;
+  font-size: clamp(124px, 24vw, 480px);
+  font-weight: 650;
+  letter-spacing: -0.1em;
+  line-height: 1;
+  pointer-events: none;
+  color: var(--color-text);
+  opacity: 0.08;
+  transform: translateY(calc(var(--travel) * 31vh));
+}
+.intro {
+  transform: translateY(calc(var(--travel) * 7vh));
+  padding: 14px 0 40px;
+}
+@media (min-width: 761px) {
+  .intro::before {
+    position: absolute;
+    inset: -44px -55px -50px -12vw;
+    content: '';
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(
+      ellipse at 28% 52%,
+      var(--color-bg) 15%,
+      color-mix(in srgb, var(--color-bg) 96%, transparent) 37%,
+      transparent 74%
+    );
+  }
+}
+.kicker {
+  color: var(--color-text);
+  flex-wrap: wrap;
+  column-gap: 0.75em;
+  row-gap: 0.2em;
+}
+.kicker span {
+  color: var(--accent);
+}
+.kicker:before {
+  background: var(--accent);
 }
 h1 {
-  display: flex;
-  justify-content: center;
-  gap: 0.27em;
-  overflow: hidden;
-  font-size: clamp(98px, min(12.3vw, 19svh), 230px);
-  line-height: 1.11;
-  letter-spacing: -0.078em;
-  font-weight: 580;
-  margin: 1.5vh 0 1vh;
-  transform: scale(calc(1 + var(--travel) * 0.26)) translateY(calc(var(--travel) * -8vh));
+  font-size: clamp(54px, min(7.3vw, 12vh), 136px);
+  line-height: 0.99;
+  letter-spacing: -0.075em;
+  font-weight: 570;
+  text-wrap: balance;
 }
 h1 span {
   display: block;
-  animation: lift 0.88s var(--ease) both;
 }
 h1 span + span {
-  animation-delay: 0.075s;
+  color: var(--color-text);
+  animation-delay: 0.08s;
 }
-i {
-  color: var(--accent);
-  font-style: normal;
-  letter-spacing: -0.05em;
+.lead {
+  margin-top: 24px;
+  max-width: 38ch;
+  color: var(--color-text);
 }
-.role {
-  font-size: clamp(21px, 2vw, 34px);
-  font-weight: 420;
-  letter-spacing: -0.035em;
-  animation: arrive var(--duration) 0.22s both;
-}
-.buttons,
-.base,
-.profiles,
-.place,
-.scroll {
-  display: flex;
-  align-items: center;
-}
+h1 span,
+.lead,
 .buttons {
-  justify-content: center;
-  gap: 14px;
-  margin-top: clamp(22px, 3.8vh, 46px);
-  animation: arrive var(--duration) 0.32s both;
+  animation: arrive var(--duration) var(--ease) both;
 }
-.buttons .pill:not(.hot) {
-  background: color-mix(in srgb, var(--color-bg) 58%, transparent);
-}
-.buttons .pill:hover {
-  border-color: currentColor;
-}
-.base {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 4.5%;
-  justify-content: space-between;
-  animation: arrive var(--duration) 0.4s both;
-}
-.place {
-  margin-left: 20px;
-  border-left: 1px solid var(--color-border-strong);
-  padding-left: 22px;
-  gap: 10px;
-  font-size: 14px;
-}
-.scroll {
-  gap: 15px;
-  font: 12px monospace;
-  text-transform: uppercase;
-  letter-spacing: 0.11em;
-}
-.scroll .iconify {
-  animation: point 2.3s infinite;
-  animation-play-state: paused;
-}
-.in-view .scroll .iconify {
-  animation-play-state: running;
-}
-@keyframes lift {
-  from {
-    transform: translateY(108%);
-  }
+.lead,
+.buttons {
+  animation-delay: 0.18s;
 }
 @keyframes arrive {
   from {
+    transform: translateY(0.38em);
     opacity: 0;
-    transform: translateY(15px);
   }
+}
+.buttons,
+.continue {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.buttons {
+  flex-wrap: wrap;
+  margin-top: 28px;
+}
+.resume,
+.continue .circle {
+  background: var(--color-bg);
+}
+.continue {
+  align-self: flex-end;
+  font-size: 13px;
+}
+.continue:hover {
+  color: var(--accent);
+}
+.continue .iconify {
+  animation: point 2.7s ease infinite;
+  animation-play-state: paused;
+}
+.in-view .continue .iconify {
+  animation-play-state: running;
 }
 @keyframes point {
   50% {
     transform: translateY(4px);
   }
 }
-@media (max-width: 760px) {
-  #home {
-    min-height: max(690px, 100svh);
-  }
+@media (max-width: 1000px) {
   .intro {
-    top: 37%;
-  }
-  h1 {
-    font-size: 17vw;
-    margin: 18px 0 12px;
-  }
-  .status {
-    font-size: 11px;
-  }
-  .buttons {
-    gap: 10px;
-    margin-top: 26px;
-  }
-  .base {
-    bottom: 24px;
-  }
-  .scroll > span:first-child,
-  .place {
-    display: none;
+    background: radial-gradient(
+      ellipse at 30% 40%,
+      color-mix(in srgb, var(--color-bg) 86%, transparent),
+      transparent 88%
+    );
   }
 }
-@media (max-width: 360px) {
-  .buttons .pill {
-    padding-inline: 14px;
+@media (max-width: 760px) {
+  .composition {
+    min-height: max(720px, 100svh);
+    padding-block: clamp(110px, 17svh, 158px) 26px;
+  }
+  h1 {
+    font-size: clamp(46px, 10.75vw, 67px);
+  }
+  .wordmark {
+    top: 50%;
+    font-size: 32vw;
+  }
+  .intro {
+    transform: translateY(calc(var(--travel) * 2vh));
+  }
+  .continue > span:first-child {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }
 @media (prefers-reduced-motion: reduce) {
