@@ -1,10 +1,14 @@
 <script setup lang="ts">
 import type { ExperienceItem } from '~/types/portfolio'
 defineProps<{ items: ExperienceItem[] }>()
+const timeline = ref<HTMLElement>()
+useScene(timeline, (el, box, height) =>
+  el.style.setProperty('--line', String(clampProgress((height * 0.78 - box.top) / box.height)))
+)
 const expanded = ref<number | null>(0)
 </script>
 <template>
-  <ol>
+  <ol ref="timeline">
     <li v-for="(job, i) in items" :key="job.id" v-reveal class="rise">
       <button
         :aria-expanded="expanded === i"
@@ -42,6 +46,25 @@ const expanded = ref<number | null>(0)
   </ol>
 </template>
 <style scoped>
+ol {
+  position: relative;
+}
+ol:before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 100%;
+  transform: scaleY(var(--line, 1));
+  transform-origin: top;
+  background: var(--accent);
+}
+@media (prefers-reduced-motion: reduce) {
+  ol:before {
+    transform: none;
+  }
+}
 ol > li {
   position: relative;
   padding-left: 32px;

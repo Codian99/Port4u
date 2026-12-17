@@ -18,6 +18,8 @@
   --color-hover: #ffffff10;
   --accent: #ff602c;
   --action: #ff602c;
+  --duration: 0.7s;
+  --header: 74px;
   --ease: cubic-bezier(0.22, 0.68, 0.23, 1);
   color-scheme: dark;
 }
@@ -34,7 +36,7 @@ html.light {
 }
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 74px;
+  scroll-padding-top: var(--header);
 }
 body {
   background: var(--color-bg);
@@ -191,6 +193,11 @@ body {
     opacity 0.65s,
     transform 0.65s var(--ease);
 }
+@media (prefers-reduced-motion: reduce) {
+  .pill {
+    translate: none !important;
+  }
+}
 .page-enter-active,
 .page-leave-active {
   transition: opacity 0.2s;
@@ -231,6 +238,7 @@ body {
   *:before,
   *:after {
     animation: none !important;
+    scroll-behavior: auto !important;
     transition: none !important;
   }
 }

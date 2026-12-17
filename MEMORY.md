@@ -15,10 +15,16 @@ starter projects. Use source and Git history to resolve stale release notes.
 - `frontend/app/components/` contains the hero, background, navigation and UI.
   Global styles live in `frontend/app/assets/css/main.css`. The reveal and
   magnetic button directives use IntersectionObserver and pointer events.
+  `frontend/app/composables/useScene.ts` shares one animation frame across
+  visible scenes. The project track uses native scrolling and CSS sticky
+  positioning on fine-pointer screens at least 1024 × 740 pixels. Smaller
+  screens, touch devices and reduced motion use a vertical list.
 - `backend/routes/api.php` defines the API. Trace requests through
   `backend/app/Http/`, Services and Repositories. ContactSection.vue calls
   useApi().submitContact through /api/v1/contact. Laravel stores submissions
-  without emailing them. Education remains in the API but is hidden in the UI.
+  without emailing them. When delivery fails, visitors can open an email draft.
+  The last live API check returned 502. Local tests use a temporary SQLite
+  database. Education remains in the API but is hidden in the UI.
 - `docker-compose.yml` coordinates nginx, Nuxt, Laravel, MySQL and Redis.
   Check `docker/nginx/default.conf` for routing and `docker/backend/entrypoint.sh`
   for startup migrations and seeding. Portfolio seeding skips populated projects.
@@ -34,3 +40,4 @@ starter projects. Use source and Git history to resolve stale release notes.
 | 2026-08-22 | After the last changelog entry, skills were redesigned, footer social icons removed and seed data synchronized. `de4c9fc` sets freelance support in 2024, freelance development in 2025 and Pageone247 from January 2026 onward. This supersedes the v1.5.0 start date. |
 | 2026-12-17 | Added AGENTS.md and the project model router under .codex/agents/. Reviewed all four existing Markdown files against source and Git history. |
 | 2026-12-17 | Redesigned the Nuxt homepage, restored six project case studies and reconnected the Laravel form. Artwork is in frontend/public/images. Verified local SQLite submissions, Laravel tests, Nuxt checks and Chrome interactions. The résumé and homepage list different phone numbers. Confirm the preferred number before publication. |
+| 2026-12-17 | Added layered hero artwork, a horizontal project showcase, pinned biography, orbital skills and a full-screen contact section. Verified scroll positions, keyboard focus, reduced motion, route cleanup and local form delivery in Chrome. |

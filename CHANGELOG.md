@@ -5,6 +5,8 @@ All notable changes to the portfolio project.
 ## Unreleased
 
 ### Changed
+- Added independent landscape layers, a scroll-driven project showcase, a pinned biography and interactive technology icons. Smaller screens and visitors who prefer reduced motion can browse projects vertically.
+- Added a full-screen mobile menu and a contact fallback that opens the visitor's email app with their message filled in.
 - Redesigned the portfolio around Francis Ian's WordPress work with an illustrated mountain landscape, adaptive navigation, light and dark palettes and reduced-motion support.
 - Restored the six existing projects with technology filters, inline details, illustrated galleries and individual case studies. Links with placeholder destinations stay hidden.
 - Added expandable skills and career entries, plus a contact form that saves messages through the existing Laravel API. Email and phone links remain available.

@@ -1,142 +1,154 @@
 <script setup lang="ts">
 import { about } from '~/data/about'
+const hero = ref<HTMLElement>()
+useScene(hero, (el, box) => {
+  el.style.setProperty('--travel', String(clampProgress(-box.top / box.height)))
+})
 </script>
 <template>
-  <section id="home">
+  <section id="home" ref="hero">
     <AppBackground />
-    <div class="wrap hero">
-      <div class="intro">
-        <p v-if="about.availability" class="status">Available for work</p>
-        <h1>
-          <span><b>WordPress</b></span>
-          <span><b>Developer<i>.</i></b></span>
-        </h1>
-        <p class="lead">
-          I’m
-          <strong>Francis Ian.</strong>
-          I build fast, accessible websites, custom plugins and WooCommerce stores.
-        </p>
-        <div class="buttons flex items-center flex-wrap gap-4">
-          <a v-magnet class="pill hot" href="#projects">
-            View work
-            <Icon name="lucide:arrow-down-right" size="19" />
-          </a>
-          <a v-if="about.resume_url" v-magnet class="pill" :href="about.resume_url" download>
-            Résumé
-            <Icon name="lucide:download" size="17" />
-          </a>
-        </div>
-      </div>
-      <div class="base">
-        <div class="flex items-center">
-          <ProfileLinks />
-          <span class="place">
-            <Icon name="lucide:globe" size="16" />
-            {{ about.location }}
-          </span>
-        </div>
-        <a href="#projects" class="scroll" aria-label="Scroll to explore selected work">
-          <span>Scroll to explore</span>
-          <span class="circle"><Icon name="lucide:arrow-down" size="18" /></span>
+    <div class="intro wrap">
+      <p v-if="about.availability" class="status">Available for work</p>
+      <h1>
+        <span>Francis</span>
+        <span>Ian<i>.</i></span>
+      </h1>
+      <p class="role">WordPress Developer</p>
+      <div class="buttons">
+        <a v-magnet class="pill hot" href="#projects">
+          View work
+          <Icon name="lucide:arrow-down-right" size="19" />
+        </a>
+        <a v-if="about.resume_url" v-magnet class="pill" :href="about.resume_url" download>
+          Résumé
+          <Icon name="lucide:download" size="17" />
         </a>
       </div>
+    </div>
+    <div class="base wrap">
+      <div class="profiles">
+        <ProfileLinks />
+        <span class="place">
+          <Icon name="lucide:globe" size="16" />
+          {{ about.location }}
+        </span>
+      </div>
+      <a href="#projects" class="scroll" aria-label="Scroll to explore selected work">
+        <span>Scroll to explore</span>
+        <span class="circle"><Icon name="lucide:arrow-down" size="18" /></span>
+      </a>
     </div>
   </section>
 </template>
 <style scoped>
 #home {
+  --travel: 0;
+  min-height: max(720px, 100svh);
   position: relative;
   isolation: isolate;
-  background: var(--color-bg);
-  transition: background 0.35s;
+  overflow: clip;
 }
-.hero {
-  min-height: max(740px, 100svh);
-  position: relative;
-  display: flex;
-  align-items: center;
-  padding: 134px 0;
+.intro {
+  position: absolute;
+  top: 37%;
+  left: 50%;
+  transform: translate(-50%, -50%) translateY(calc(var(--travel) * 19vh));
+  text-align: center;
+  opacity: clamp(0, 1.15 - var(--travel) * 1.85, 1);
+}
+.intro:focus-within{opacity:1}
+.status {
+  justify-content: center;
+  animation: arrive var(--duration) both;
 }
 h1 {
-  font-size: clamp(76px, 8.25vw, 144px);
-  line-height: 0.99;
-  letter-spacing: -0.074em;
-  font-weight: 590;
-  margin: 30px 0 24px -0.045em;
-}
-h1 span,
-b {
-  display: block;
+  display: flex;
+  justify-content: center;
+  gap: 0.27em;
+  overflow: hidden;
+  font-size: clamp(98px, min(12.3vw, 19svh), 230px);
+  line-height: 1.11;
+  letter-spacing: -0.078em;
+  font-weight: 580;
+  margin: 1.5vh 0 1vh;
+  transform: scale(calc(1 + var(--travel) * 0.26)) translateY(calc(var(--travel) * -8vh));
 }
 h1 span {
-  overflow: hidden;
-  padding-bottom: 0.09em;
-  margin-bottom: -0.09em;
+  display: block;
+  animation: lift 0.88s var(--ease) both;
 }
-b {
-  font-weight: inherit;
-  animation: lift 0.75s var(--ease) both;
-}
-h1 span + span b {
-  animation-delay: 0.08s;
+h1 span + span {
+  animation-delay: 0.075s;
 }
 i {
-  font-style: normal;
   color: var(--accent);
+  font-style: normal;
+  letter-spacing: -0.05em;
 }
-.intro .lead {
-  max-width: 26em;
-  font-size: clamp(17px, 1.37vw, 23px);
-  letter-spacing: -0.016em;
-  animation: enter 0.7s 0.16s both;
+.role {
+  font-size: clamp(21px, 2vw, 34px);
+  font-weight: 420;
+  letter-spacing: -0.035em;
+  animation: arrive var(--duration) 0.22s both;
 }
-strong {
-  font-weight: 600;
-  color: var(--color-text);
-}
-.buttons {
-  margin-top: 34px;
-  animation: enter 0.7s 0.25s both;
-}
+.buttons,
 .base,
-.scroll,
-.place {
+.profiles,
+.place,
+.scroll {
   display: flex;
   align-items: center;
+}
+.buttons {
+  justify-content: center;
+  gap: 14px;
+  margin-top: clamp(22px, 3.8vh, 46px);
+  animation: arrive var(--duration) 0.32s both;
+}
+.buttons .pill:not(.hot) {
+  background: color-mix(in srgb, var(--color-bg) 58%, transparent);
+}
+.buttons .pill:hover {
+  border-color: currentColor;
 }
 .base {
   position: absolute;
-  bottom: 5%;
-  width: 100%;
+  left: 0;
+  right: 0;
+  bottom: 4.5%;
   justify-content: space-between;
-  animation: enter 0.7s 0.32s both;
+  animation: arrive var(--duration) 0.4s both;
 }
 .place {
-  margin-left: 21px;
+  margin-left: 20px;
   border-left: 1px solid var(--color-border-strong);
-  padding-left: 24px;
+  padding-left: 22px;
   gap: 10px;
-  color: var(--color-muted);
   font-size: 14px;
 }
 .scroll {
-  gap: 16px;
+  gap: 15px;
   font: 12px monospace;
   text-transform: uppercase;
-  letter-spacing: 0.13em;
+  letter-spacing: 0.11em;
 }
 .scroll .iconify {
   animation: point 2.3s infinite;
+  animation-play-state: paused;
+}
+.in-view .scroll .iconify {
+  animation-play-state: running;
 }
 @keyframes lift {
   from {
-    transform: translateY(105%);
+    transform: translateY(108%);
   }
 }
-@keyframes enter {
+@keyframes arrive {
   from {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(15px);
   }
 }
 @keyframes point {
@@ -144,54 +156,40 @@ strong {
     transform: translateY(4px);
   }
 }
-@media (min-width: 761px) and (max-width: 1024px) {
-  .intro .lead {
-    max-width: 42vw;
-  }
-  h1 {
-    font-size: 8.6vw;
-  }
-}
 @media (max-width: 760px) {
-  .hero {
-    align-items: flex-start;
-    min-height: max(810px, 100svh);
-    padding: clamp(115px, 14svh, 150px) 0 390px;
+  #home {
+    min-height: max(690px, 100svh);
+  }
+  .intro {
+    top: 37%;
   }
   h1 {
-    font-size: min(16vw, 90px);
-    margin: 22px 0 18px;
-  }
-  .intro .lead {
-    font-size: 16px;
-    max-width: 390px;
-  }
-  .buttons {
-    margin-top: 22px;
-    gap: 10px;
-  }
-  .base {
-    bottom: 22px;
-  }
-  .scroll > span:first-child {
-    display: none;
+    font-size: 17vw;
+    margin: 18px 0 12px;
   }
   .status {
     font-size: 11px;
   }
-  .place {
-    font-size: 12px;
-    margin-left: 10px;
-    padding-left: 14px;
-    gap: 7px;
+  .buttons {
+    gap: 10px;
+    margin-top: 26px;
   }
-}
-@media (max-width: 370px) {
+  .base {
+    bottom: 24px;
+  }
+  .scroll > span:first-child,
   .place {
     display: none;
   }
+}
+@media (max-width: 360px) {
   .buttons .pill {
-    padding-inline: 13px;
+    padding-inline: 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #home {
+    --travel: 0 !important;
   }
 }
 </style>

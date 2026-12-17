@@ -1,5 +1,5 @@
 <template>
-  <footer>
+  <footer v-reveal class="rise">
     <div class="wrap flex items-center justify-between gap-4 flex-wrap">
       <span>© {{ new Date().getFullYear() }} Francis Ian</span>
       <NuxtLink class="inline-flex items-center gap-2" to="/#home">

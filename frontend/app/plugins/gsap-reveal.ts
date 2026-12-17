@@ -16,7 +16,7 @@ export default defineNuxtPlugin(({ vueApp }) => {
       : null
   vueApp.directive('reveal', {
     mounted(el: HTMLElement) {
-      if (observer && el.getBoundingClientRect().top > innerHeight) {
+      if (observer) {
         el.classList.add('pending-reveal')
         observer.observe(el)
       }
@@ -33,6 +33,10 @@ export default defineNuxtPlugin(({ vueApp }) => {
       )
         return
       el.onpointermove = (e) => {
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          el.style.translate = ''
+          return
+        }
         const box = el.getBoundingClientRect()
         el.style.translate =
           (e.clientX - box.left - box.width / 2) * 0.09 +

@@ -1,99 +1,165 @@
 <script setup lang="ts">
-const art = ref<HTMLElement>()
+const field = ref<HTMLElement>()
 const motion = useMediaQuery('(prefers-reduced-motion: no-preference) and (pointer: fine)')
-useEventListener('pointermove', (e) => {
-  if (!motion.value || window.scrollY > innerHeight) return
-  art.value?.style.setProperty('--x', (e.clientX / innerWidth - 0.5) * 15 + 'px')
-  art.value?.style.setProperty('--y', (e.clientY / innerHeight - 0.5) * 12 + 'px')
-})
+function move(event: PointerEvent) {
+  if (!motion.value || !field.value || window.scrollY > innerHeight) return
+  field.value.style.setProperty('--x', (event.clientX / innerWidth - 0.5) * 20 + 'px')
+  field.value.style.setProperty('--y', (event.clientY / innerHeight - 0.5) * 14 + 'px')
+}
+useEventListener('pointermove', move, { passive: true })
 </script>
 <template>
-  <div class="scenery" aria-hidden="true">
-    <picture>
-      <source media="(max-width: 500px)" srcset="/images/summit-mobile.webp">
-      <img
-        ref="art"
-        src="/images/summit.webp"
-        alt=""
-        width="1860"
-        height="846"
-        fetchpriority="high"
-      >
-    </picture>
+  <div ref="field" aria-hidden="true" class="scene">
+    <div class="sky">
+      <picture>
+        <source media="(max-width: 760px)" srcset="/images/valley-small.webp" >
+        <img
+          src="/images/valley.webp"
+          class="range"
+          alt=""
+          width="1672"
+          height="941"
+          fetchpriority="high"
+        >
+      </picture>
+    </div>
+    <div class="dust">
+      <span
+        v-for="i in 24"
+        :key="i"
+        :style="{
+          left: ((i * 37) % 100) + '%',
+          top: ((i * i * 7) % 49) + 7 + '%',
+          animationDelay: -i * 1.3 + 's',
+        }"
+      />
+    </div>
+    <div class="ledge">
+      <img src="/images/ascent.webp" alt="" width="800" height="311" fetchpriority="high" >
+    </div>
   </div>
 </template>
 <style scoped>
-.scenery {
+.scene {
   position: absolute;
   inset: 0;
   pointer-events: none;
   overflow: hidden;
+  --x: 0px;
+  --y: 0px;
+  background: #030303;
 }
-img {
+:global(html.light .scene) {
+  background: #fcfcfc;
+}
+.sky,
+.dust,
+.ledge {
   position: absolute;
   inset: 0;
+}
+.sky {
+  transform: translateY(calc(var(--travel) * 30vh)) scale(calc(1 + var(--travel) * 0.16));
+  transform-origin: 50% 70%;
+}
+.range {
+  position: absolute;
+  bottom: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: 70% 50%;
-  transform: scale(1.025) translate(var(--x, 0), var(--y, 0));
-  transition: transform 1s ease-out;
+  transform: scale(1.025) translate(calc(var(--x) * -0.58), calc(var(--y) * -0.66));
+  transition: transform 1s var(--ease);
 }
-.scenery {
-  transition: filter 0.35s;
+:global(html.light .sky) {
+  filter: invert(1);
 }
-@supports (animation-timeline: scroll()) {
-  @media (min-width: 1025px) and (min-aspect-ratio: 1.51) and (prefers-reduced-motion: no-preference) {
-    img {
-      animation: parallax linear both;
-      animation-timeline: scroll();
-      animation-range: 0 100svh;
-    }
-    @keyframes parallax {
-      to {
-        translate: 0 7vh;
-      }
-    }
+.ledge {
+  transform: translateY(calc(var(--travel) * 9vh)) scale(calc(1 + var(--travel) * 0.36));
+  transform-origin: 50% 100%;
+}
+.ledge img {
+  position: absolute;
+  bottom: -2px;
+  left: 50%;
+  width: auto;
+  height: 33%;
+  max-width: none;
+  mask: url('/images/ascent-mask.svg') center/100% 100% no-repeat;
+  transform: translateX(-50%) translate(var(--x), calc(var(--y) * 0.2));
+  transition: transform 0.8s var(--ease);
+}
+.dust {
+  transform: translateY(calc(var(--travel) * 43vh));
+  translate:calc(var(--x)*1.2) 0;
+  transition: translate 0.8s;
+}
+.dust span {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: var(--color-text);
+  opacity: 0.6;
+  animation: drift 9s ease-in-out infinite alternate;
+  animation-play-state: paused;
+}
+:global(.in-view .dust span) {
+  animation-play-state: running;
+}
+.dust span:nth-child(3n) {
+  background: var(--action);
+  box-shadow: 0 0 5px #ff602c80;
+}
+@keyframes drift {
+  to {
+    opacity: 0.15;
+    transform: translate(7px, -30px);
   }
 }
-.scenery:after {
+.scene:after {
   content: '';
   position: absolute;
   inset: 0;
-  background:
-    linear-gradient(90deg, #030303c9, transparent 61%),
-    linear-gradient(#030303ba, transparent 20%, transparent 74%, #030303 100%);
+  background: linear-gradient(transparent 78%, var(--color-bg) 101%);
+  opacity: calc(0.75 + var(--travel) * 0.25);
 }
-:global(html.light .scenery) {
-  filter: invert(1) hue-rotate(180deg);
+@media (max-aspect-ratio: 6/5) {
+  .range {
+    height: 82%;
+    mask-image: linear-gradient(transparent, #000 17%);
+    object-fit: fill;
+  }
+  .ledge img {
+    height: 28%;
+  }
 }
-@media (min-width: 761px) and (max-aspect-ratio: 3/2) {
-  img {
-    height: auto;
-    width: 125%;
-    max-width: none;
-    left: -21%;
-    top: 50%;
-    translate: 0 -50%;
-    mask-image: linear-gradient(transparent, #000 10%, #000 85%, transparent);
-  }
-  .scenery:after {
-    background: linear-gradient(90deg, #030303 5%, #030303bd 39%, transparent 66%);
-  }
+@media (prefers-reduced-motion:no-preference) {
+  :global(.in-view .scene .sky), :global(.in-view .scene .ledge) {will-change: transform}
 }
 @media (max-width: 760px) {
-  img {
-    width: 100%;
-    height: min(45%, 400px);
-    inset: auto 0 0;
-    object-position: 91% center;
-    mask-image: linear-gradient(transparent, #000 14%, #000 82%, transparent);
+  .dust span {animation: none}
+  .dust span:nth-child(even){display:none}
+
+  .range {
+    height: 70%;
+    width: 143%;
+    left: -21.5%;
+    max-width: none;
   }
-  .scenery:after {
-    background: linear-gradient(180deg, #030303 50%, transparent 67%, transparent 80%, #030303 99%);
+  .ledge img {
+    height: 24%;
+  }
+  .sky {
+    transform: translateY(calc(var(--travel) * 12vh)) scale(calc(1 + var(--travel) * 0.08));
+  }
+  .ledge {
+    transform: scale(calc(1 + var(--travel) * 0.12));
   }
 }
-@media (max-width: 500px) {
-  img { object-position: 65% center; }
+@media (prefers-reduced-motion: reduce) {
+  .scene {
+    --x: 0px !important;
+    --y: 0px !important;
+  }
 }
 </style>

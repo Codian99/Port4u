@@ -12,6 +12,20 @@ const errors = ref<Partial<Record<Key, string[]>>>({})
 const pending = ref(false)
 const status = ref('')
 const form = ref<HTMLFormElement>()
+const closing = ref<HTMLElement>()
+useScene(closing, (el, box, height) =>
+  el.style.setProperty('--entry', String(clampProgress(1 - box.top / height)))
+)
+const deliveryFailed = ref(false)
+const draft = computed(
+  () =>
+    'mailto:' +
+    about.email +
+    '?subject=' +
+    encodeURIComponent(data.subject) +
+    '&body=' +
+    encodeURIComponent(data.message + '\n\n' + data.name + '\n' + data.email)
+)
 const copied = ref('')
 function error(key: Key) {
   if (!touched.value[key]) return ''
@@ -38,6 +52,7 @@ async function submit() {
     touched.value[k] = true
   })
   if (fields.some(error)) return focusInvalid()
+  deliveryFailed.value = false
   pending.value = true
   status.value = ''
   try {
@@ -49,6 +64,7 @@ async function submit() {
     errors.value = {}
   } catch (err) {
     const e = err as FetchError
+    deliveryFailed.value = e.status !== 422 && e.status !== 429
     if (e.status === 422) {
       errors.value = e.data?.errors ?? {}
       status.value = 'Please check the highlighted fields.'
@@ -72,7 +88,10 @@ async function copy() {
 }
 </script>
 <template>
-  <section id="contact" class="band">
+  <section id="contact" ref="closing" class="band">
+    <div class="horizon" aria-hidden="true">
+      <img src="/images/summit.webp" alt="" width="1860" height="846" loading="lazy" >
+    </div>
     <div class="wrap split">
       <div>
         <p class="kicker">Contact</p>
@@ -118,12 +137,77 @@ async function copy() {
             <Icon name="lucide:arrow-up-right" size="18" />
           </button>
           <p class="mt-4" role="status">{{ status }}</p>
+          <a
+            v-if="deliveryFailed"
+            class="inline-flex items-center gap-2 underline underline-offset-4"
+            :href="draft"
+          >
+            Open message in email
+            <Icon name="lucide:arrow-up-right" />
+          </a>
         </div>
       </form>
     </div>
   </section>
 </template>
 <style scoped>
+#contact {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  min-height: calc(100svh - var(--header));
+  display: flex;
+  align-items: center;
+  --entry: 1;
+}
+.horizon {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  mask-image: linear-gradient(transparent 1%, #000 72%);
+}
+.horizon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: translateY(calc((1 - var(--entry)) * -14%)) scale(calc(1.22 - var(--entry) * 0.19));
+  object-position: 70% center;
+  opacity: 0.42;
+}
+:global(html.light .horizon img) {
+  filter: invert(1) hue-rotate(180deg);
+}
+.split {
+  grid-template-columns: 1.1fr 1fr;
+  gap: 9%;
+}
+.display {
+  font-size: clamp(62px, 7.25vw, 136px);
+  line-height: 0.98;
+  transform: translateY(calc(max(0, 0.8 - var(--entry)) * 100px));
+  opacity: clamp(0.25, var(--entry) * 1.7, 1);
+}
+form {
+  background: var(--color-bg);
+  padding: clamp(20px, 3vw, 48px);
+  border-radius: 18px;
+  border: 1px solid var(--color-border);
+}
+@media (max-width: 860px) {
+  .split {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+  .horizon img {
+    opacity: 0.23;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #contact {
+    --entry: 1 !important;
+  }
+}
+
 form {
   display: grid;
   grid-template-columns: 1fr 1fr;

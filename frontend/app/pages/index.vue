@@ -6,8 +6,8 @@ import { projects } from '~/data/projects'
 useSeo({ title: 'Francis Ian — WordPress Developer', description: about.tagline })
 useHead({
   link: [
-    {rel: 'preload', as: 'image', href: '/images/summit-mobile.webp', media: '(max-width: 500px)'},
-    {rel: 'preload', as: 'image', href: '/images/summit.webp', media: '(min-width: 501px)'},
+    { rel: 'preload', as: 'image', href: '/images/valley-small.webp', media: '(max-width: 760px)' },
+    { rel: 'preload', as: 'image', href: '/images/valley.webp', media: '(min-width: 761px)' },
   ],
   script: [
     {
@@ -70,6 +70,11 @@ const related = [
   'wordpress-performance-optimization',
   'hosting-server-management',
 ]
+const profile = ref<HTMLElement>()
+useScene(profile, (el, box, height) => {
+  const fraction = clampProgress((height - box.top) / (box.height + height))
+  el.style.setProperty('--profile', String(fraction))
+})
 const stats = ref<HTMLElement>()
 const totals = [
   { value: projects.length, label: 'Projects shown' },
@@ -95,27 +100,33 @@ onBeforeUnmount(() => cancelAnimationFrame(frame))
   <div>
     <HeroSection />
     <ProjectsSection />
-    <section id="about" class="band">
-      <div v-reveal class="wrap split rise">
-        <div>
-          <p class="kicker">About me</p>
-          <h2 class="display">
-            Hi, I’m
-            <br>
-            Francis Ian.
-          </h2>
+    <section id="about" ref="profile" class="band">
+      <div class="wrap portrait">
+        <div class="pinned-photo">
+          <div class="crop">
+            <img
+              src="/images/studio.webp"
+              width="870"
+              height="1087"
+              loading="lazy"
+              alt="Laptop and an orange mug overlooking a misty mountain valley"
+            >
+          </div>
         </div>
-        <div>
-          <p class="text-2xl sm:text-3xl tracking-tight leading-snug">
+        <div class="bio">
+          <p class="kicker">About me</p>
+          <h2 class="display">Hi, I’m Francis Ian.</h2>
+          <p class="statement">
             I started out fixing WordPress sites. That still shapes the way I build them.
           </p>
-          <p class="lead mt-6">
+          <p v-reveal class="rise lead">
             Working on backups, updates and hacked sites taught me to think about what happens after
-            launch. Today I build custom themes, plugins and WooCommerce stores, and manage the
+            launch. Today I build accessible custom themes, plugins and WooCommerce stores, and manage the
             servers they run on.
           </p>
-          <div id="why">
-            <p class="lead mt-4">
+          <div id="why" v-reveal class="rise">
+            <p class="statement">A good site should be easy to live with.</p>
+            <p class="lead">
               I keep the code easy to follow, test changes before they go live and explain the
               trade-offs in plain language. I also use Vue and Laravel when a project calls for
               them.
@@ -173,10 +184,101 @@ onBeforeUnmount(() => cancelAnimationFrame(frame))
         <LazyAppTimeline hydrate-on-visible :items="experiences" />
       </div>
     </section>
-    <ContactSection />
+    <LazyContactSection hydrate-on-visible />
   </div>
 </template>
 <style scoped>
+#about {
+  --profile: 0.5;
+  background: var(--color-surface);
+}
+.portrait {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8%;
+  align-items: start;
+}
+.pinned-photo {
+  position: sticky;
+  top: 14vh;
+}
+.crop {
+  height: 74vh;
+  overflow: hidden;
+  clip-path: inset(0 max(0%, calc(20% - var(--profile) * 58%)) 0 0 round 14px);
+}
+.crop img {
+  width: 100%;
+  height: 120%;
+  object-fit: cover;
+  transform: translateY(calc(-16% + var(--profile) * 16%));
+}
+.statement {
+  font-size: clamp(28px, 3.1vw, 56px);
+  line-height: 1.18;
+  letter-spacing: -0.045em;
+  margin: 8vh 0 4vh;
+  text-wrap: balance;
+}
+.bio > .statement {
+  opacity: clamp(0.35, var(--profile) * 3.8, 1);
+  transform: translateY(max(0px, calc(65px - var(--profile) * 180px)));
+}
+.bio > .lead {
+  margin-bottom: 15vh;
+}
+.bio .display {
+  font-size: clamp(56px, 6vw, 110px);
+}
+.service a {
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.25s;
+}
+.service a:hover {
+  border-color: currentColor;
+}
+@media (min-width: 861px) and (prefers-reduced-motion: no-preference) {
+  #services .split > div:first-child,
+  #experience .split > div:first-child {
+    position: sticky;
+    top: 18vh;
+    align-self: start;
+  }
+  .service .iconify {
+    transition: transform 0.38s var(--ease);
+  }
+  .service:hover .iconify {
+    transform: rotate(-9deg) scale(1.12);
+  }
+}
+@media (max-width: 860px) {
+  .portrait {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+  .pinned-photo {
+    position: relative;
+    top: auto;
+  }
+  .crop {
+    height: 50svh;
+  }
+  .bio > .lead {
+    margin-bottom: 60px;
+  }
+  .statement {
+    margin: 36px 0 22px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pinned-photo {
+    position: static;
+  }
+  #about {
+    --profile: 0.5 !important;
+  }
+}
+
 .service {
   padding-block: 28px;
   border-top: 1px solid var(--color-border);

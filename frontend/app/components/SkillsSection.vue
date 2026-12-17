@@ -24,6 +24,22 @@ const groups = [
     skills: skillCategories.flatMap((c) => c.skills.filter((s) => s.id === 25)),
   },
 ]
+const orbitIcons = [
+  'simple-icons:wordpress',
+  'lucide:shopping-bag',
+  'devicon:vuejs',
+  'lucide:server',
+  'devicon:git',
+  'devicon:mysql',
+]
+const field = ref<HTMLElement>()
+const highlighted = ref(0)
+useScene(field, (el, box, height) =>
+  el.style.setProperty(
+    '--angle',
+    (clampProgress((height - box.top) / (box.height + height)) - 0.5) * 100 + 'deg'
+  )
+)
 const selected = ref<string[]>([])
 function toggle(slug: string) {
   selected.value = selected.value.includes(slug)
@@ -33,11 +49,31 @@ function toggle(slug: string) {
 </script>
 <template>
   <section id="skills" class="band">
-    <div class="wrap">
-      <p class="kicker">Skills</p>
-      <h2 class="display">My toolkit</h2>
-      <div class="bento">
-        <article v-for="group in groups" :key="group.slug" v-reveal class="rise">
+    <div ref="field" class="wrap toolkit">
+      <div class="constellation">
+        <p class="kicker">Skills</p>
+        <h2 class="display">My toolkit</h2>
+        <div class="orbit" aria-hidden="true">
+          <div class="center"><Icon :name="orbitIcons[highlighted] || 'lucide:code'" /></div>
+          <div
+            v-for="(icon, i) in orbitIcons"
+            :key="icon"
+            :style="{ '--phase': i * 60 + 'deg' }"
+            class="satellite"
+          >
+            <span><Icon :name="icon" /></span>
+          </div>
+        </div>
+      </div>
+      <div class="categories">
+        <article
+          v-for="(group, i) in groups"
+          :key="group.slug"
+          v-reveal
+          class="rise"
+          @pointerenter="highlighted = i"
+          @focusin="highlighted = i"
+        >
           <h3>
             <button
               :aria-expanded="selected.includes(group.slug)"
@@ -70,84 +106,140 @@ function toggle(slug: string) {
   </section>
 </template>
 <style scoped>
-.bento {
-  margin-top: 48px;
+#skills {
+  background: var(--color-surface);
+}
+.toolkit {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 14px;
+  grid-template-columns: 0.92fr 1.08fr;
+  gap: 9%;
+  align-items: start;
+}
+.constellation {
+  position: sticky;
+  top: 16vh;
+}
+.orbit {
+  position: relative;
+  width: min(27vw, 40vh);
+  aspect-ratio: 1;
+  margin: 12vh auto 5vh;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+.orbit:before {
+  content: '';
+  position: absolute;
+  inset: 19%;
+  border: 1px dashed var(--color-border-strong);
+  border-radius: 50%;
+}
+.center {
+  display: flex;
+  font-size: clamp(50px, 6vw, 96px);
+  color: var(--accent);
+}
+.satellite {
+  position: absolute;
+  inset: 0;
+  transform: rotate(calc(var(--phase) + var(--angle, 0deg)));
+  display: flex;
+  justify-content: center;
+}
+.satellite > span {
+  display: grid;
+  place-items: center;
+  width: 19%;
+  aspect-ratio: 1;
+  height: fit-content;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-bg);
+  font-size: clamp(21px, 2.4vw, 35px);
+  transform: translateY(-50%) rotate(calc(-1 * (var(--angle, 0deg) + var(--phase))));
+}
+.satellite .iconify {
+  animation: float 3s ease-in-out infinite alternate;
+  animation-play-state: paused;
+}
+.satellite:nth-child(odd) .iconify {
+  animation-delay: -2s;
+}
+.in-view .satellite .iconify {
+  animation-play-state: running;
+}
+@keyframes float {
+  to {
+    transform: translateY(-4px);
+  }
 }
 article {
-  grid-column: span 2;
-  background: var(--color-surface);
-  border-radius: 18px;
-  padding: clamp(20px, 2.2vw, 38px);
-  border: 1px solid var(--color-border);
-}
-article:first-child,
-article:nth-child(5) {
-  grid-column: span 4;
-}
-@media (min-width: 1001px) {
-  article:nth-child(3),
-  article:nth-child(4) {
-    grid-column: span 3;
-  }
+  padding: 26px 0 36px;
+  border-top: 1px solid var(--color-border);
 }
 button {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
   width: 100%;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
   text-align: left;
-  gap: 10px;
-  font-size: clamp(20px, 1.7vw, 32px);
-  font-weight: 570;
-  letter-spacing: -0.045em;
   min-height: 44px;
+  font-size: clamp(24px, 2.3vw, 38px);
+  letter-spacing: -0.045em;
+  font-weight: 550;
 }
 button:hover,
-.iconify {
+button[aria-expanded='true'],
+li .iconify {
   color: var(--accent);
 }
 ul {
-  display: grid;
-  gap: 18px;
-  margin-top: 24px;
-}
-article:first-child ul,
-article:nth-child(5) ul {
-  grid-template-columns: 1fr 1fr;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 26px;
+  margin-top: 22px;
 }
 li {
   display: flex;
-  gap: 12px;
+  gap: 10px;
   align-items: center;
-  color: var(--color-muted);
   font-size: 15px;
+  color: var(--color-muted);
 }
 li .iconify {
   transition: transform 0.3s;
 }
 li:hover .iconify {
-  transform: rotate(-9deg) scale(1.25);
+  transform: rotate(-10deg) scale(1.23);
 }
 .lead {
   font-size: 16px;
 }
-@media (max-width: 1000px) {
-  .bento {
-    grid-template-columns: 1fr 1fr;
+@media (max-width: 860px) {
+  .toolkit {
+    display: block;
   }
-  .bento article {
-    grid-column: auto;
+  .constellation {
+    position: relative;
+    top: auto;
   }
-  .bento article ul {
-    grid-template-columns: 1fr;
+  .orbit {
+    width: min(55vw, 270px);
+    margin: 64px auto;
+  }
+  li {
+    font-size: 14px;
   }
 }
-@media (max-width: 670px) {
-  .bento {
-    grid-template-columns: 1fr;
+@media (prefers-reduced-motion: reduce) {
+  .constellation {
+    position: static;
+  }
+  .toolkit {
+    --angle: 0deg !important;
   }
 }
 </style>

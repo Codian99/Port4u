@@ -18,6 +18,7 @@ const scrolled = ref(false)
 const progress = ref<HTMLElement>()
 function update() {
   const y = window.scrollY
+  if (innerWidth > 980 && open.value) close()
   const distance = document.documentElement.scrollHeight - innerHeight
   scrolled.value = y > 28
   if (progress.value)
@@ -96,7 +97,12 @@ watch(
           <Icon class="sun" name="lucide:sun" size="20" />
           <Icon class="moon" name="lucide:moon" size="20" />
         </button>
-        <NuxtLink to="/#contact" class="talk" @click="close">
+        <NuxtLink
+          to="/#contact"
+          class="talk"
+          :aria-current="active === 'contact' ? 'location' : undefined"
+          @click="close"
+        >
           Let’s talk
           <Icon name="lucide:arrow-up-right" size="17" />
         </NuxtLink>
@@ -194,6 +200,7 @@ nav a:is(:hover, [aria-current]):after {
   gap: 12px;
   transition: background 0.25s;
 }
+.talk[aria-current],
 .talk:hover {
   background: var(--accent);
   color: #100c09;
@@ -222,12 +229,15 @@ nav a:last-child,
     display: grid;
     gap: 0;
     background: var(--color-bg);
-    padding: 8px 6% 22px;
-    max-height: calc(100dvh - 75px);
+    padding: 4svh 6% 9svh;
+    height: calc(100dvh - var(--header));
+    align-content: center;
+    overscroll-behavior: contain;
+    max-height: calc(100dvh - var(--header));
     overflow: auto;
     visibility: hidden;
     opacity: 0;
-    transform: translateY(-8px);
+    transform: translateY(-16px);
     transition: 0.22s;
     box-shadow: 0 1px var(--color-border);
   }
@@ -237,7 +247,30 @@ nav a:last-child,
     visibility: visible;
   }
   nav a {
-    font-size: 18px;
+    font-size: clamp(26px, min(10vw, 6svh), 58px);
+    padding: clamp(6px, 1.1vh, 14px) 0;
+    letter-spacing: -0.05em;
+    line-height: 1.17;
+  }
+  @media (max-height: 510px) {
+    nav {
+      align-content: start;
+    }
+  }
+  nav.open a {
+    animation: menu-enter 0.45s var(--ease) both;
+  }
+  nav.open a:nth-child(n + 3) {
+    animation-delay: 0.045s;
+  }
+  nav.open a:nth-child(n + 5) {
+    animation-delay: 0.09s;
+  }
+  @keyframes menu-enter {
+    from {
+      transform: translateY(15px);
+      opacity: 0;
+    }
   }
   .actions {
     gap: 8px;
